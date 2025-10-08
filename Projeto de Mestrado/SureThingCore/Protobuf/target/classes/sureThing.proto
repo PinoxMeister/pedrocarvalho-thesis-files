@@ -1,0 +1,166 @@
+syntax = "proto3";
+
+package eu.surething_project.core;
+
+//option java_package = "pt.ulisboa.tecnico.surething.verifier.proto";
+//option java_outer_classname = "SureThingEntities";
+
+
+/*******************************************/
+/* Definition for the SureThing data types */
+/*                                         */
+/*           Feel free to change           */
+/*******************************************/
+
+import "loc_cert.proto";
+import "signature.proto";
+
+message MerkleTreeHeadProto {
+    //----------------------------
+    // The timestamp of the Merkle Hash Tree
+    int64 timestamp = 1;
+    //----------------------------
+    // The number of LPs stored in the Merkle Hash Tree
+    int64 treeSize = 2;
+    //----------------------------
+    // The root of the Merkle Hash Tree
+    string merkleTreeRoot = 3;
+}
+
+message SignedTreeHeadProto {
+    //----------------------------
+    // The Merkle Tree Head (MTH)
+    MerkleTreeHeadProto mth = 1;
+    //----------------------------
+    // The signature of the MTH
+    Signature signature = 2;
+}
+
+message LocationCertificatesProto {
+  //----------------------------
+  // A location certificate
+  repeated SignedLocationCertificateProto signedLocationCertificate = 1;
+}
+
+message LogContentsProto {
+    //----------------------------
+    // The id of the log server that stores several location proofs
+	fixed32 id = 1;
+	//----------------------------
+	// A list of location certificates
+	LocationCertificatesProto signedLocationCertificates = 2;
+	//----------------------------
+	// The Signed Tree Head of the Merkle Hash Tree
+	SignedTreeHeadProto STH = 3;
+}
+
+//Represents a request for a consistency proof between 2 Signed Tree Heads
+message ConsistencyProofRequestProto {
+    //----------------------------
+    // The first STH
+    SignedTreeHeadProto sth1 = 1;
+    //----------------------------
+    // The second STH
+    SignedTreeHeadProto sth2 = 2;
+}
+
+message AuditResultProto {
+    //----------------------------
+    // The location certificates that included until the treeSize requested
+    LocationCertificatesProto signedLocationCertificates = 1;
+    //----------------------------
+    // The STH of the log's contents
+    SignedTreeHeadProto STH = 2;
+    //----------------------------
+    // The number of LPs necessary for an audit proof
+    repeated string auditPath = 3;
+    //----------------------------
+    // The index of the lp X in the merkle tree
+    int64 leafIndex = 4;
+}
+
+message SignedLocationCertificateProto {
+  //----------------------------
+  // The id of the location proof
+  // Unique id issued by the Ledger once it is submitted for the first time
+  int64 id = 1;
+  //----------------------------
+  // The location proof itself
+  LocationCertificate locationCertificate = 2;
+  //----------------------------
+  // The signature of the location proof
+  Signature signature = 3;
+}
+
+message ConsistencyProofResultProto {
+    //----------------------------
+    // The list of LPs stored in the log until the bigger treeSize
+    repeated SignedLocationCertificateProto merkleTreeElements = 1;
+    //----------------------------
+    // The number of LPs necessary for a consistency proof
+    repeated string consistencyProofHashes = 2;
+    //----------------------------
+    // The STH of the Merkle Hash Tree
+    SignedTreeHeadProto STH = 3;
+}
+
+
+// SLPT = Signed Location Proof Timestamp
+// This acts as a promise that the log server will store the corresponding LP within a fixed interval time
+message SLPTProto {
+    //----------------------------
+    // The id of the log
+    fixed32 logId = 1;
+    //----------------------------
+    // The timestamp of the received request
+    int64 timestamp = 2;
+    //----------------------------
+    // A signed location proof
+	  SignedLocationCertificateProto signedLocationCertificate = 3;
+}
+
+message AuditRequestProto{
+    //----------------------------
+    // The number of LPs stored in the Merkle Hash Tree
+    int64 treeSize = 1;
+    //----------------------------
+    // SLPT = Signed Location Proof Timestamp
+    SLPTProto slpt = 2;
+}
+
+message UserSureThingProto {
+    //----------------------------
+    // The id of the user
+    int64 id = 1;
+    //----------------------------
+    // The username of the user
+    string username = 2;
+    //----------------------------
+    // The password of the user
+    string password = 3;
+    //----------------------------
+    // The JWT of the user to authenticate the user in his actions
+    string token = 4;
+}
+
+message CertificateSigningRequestProto {
+    //----------------------------
+    // The contents of a certificate signing request
+    bytes certificateSigningRequest = 1;
+    //----------------------------
+    // The name of the keeper of the csr
+    string name = 2;
+}
+
+
+message CertificateProto {
+    //----------------------------
+    // The contents of a certificate
+    bytes certificate = 1;
+}
+
+message MTHCheck {
+    //----------------------------
+    // The value of the comparison between the mth received by the log and the one received by the monitor
+    bool isMTHEqual = 1;
+}

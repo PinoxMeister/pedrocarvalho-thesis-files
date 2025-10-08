@@ -1,0 +1,8 @@
+README.md
+setup.py
+surething/__init__.py
+surething/sureThing_pb2.py
+surething_proto.egg-info/PKG-INFO
+surething_proto.egg-info/SOURCES.txt
+surething_proto.egg-info/dependency_links.txt
+surething_proto.egg-info/top_level.txt

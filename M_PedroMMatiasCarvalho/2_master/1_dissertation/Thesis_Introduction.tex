@@ -1,0 +1,119 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                                                                      %
+%     File: Thesis_Introduction.tex                                    %
+%     Tex Master: Thesis.tex                                           %
+%                                                                      %
+%     Author: Andre C. Marta                                           %
+%     Last modified :  2 Jul 2015                                      %
+%                                                                      %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{Introduction}
+\label{chapter:introduction}
+
+The wide availability of GPS and Wi-Fi receivers in affordable devices has led to the nearly ubiquitous use of Location-Based Services (LBS). In an LBS, the current location is detected by the device and then provided to applications such as a navigation, ride-hailing, food orders, and many more.
+The drawback of LBSs is that the location is detected on a best-effort basis so it can be inaccurate, and worse, it can be forged for malicious reasons.
+This is an important problem because critical some apps need to be sure about the real location of the device.
+Emergency dispatch, for example.
+
+To prevent location spoofing, we need to ensure that the location is a certified attribute which we call Location Certificates (LCerts).
+These LCerts were proposed by Saroiu and Wolman's~\cite{saroiu2009enabling}, and are implemented in systems such as APPLAUS~\cite{zhu2011applaus}, CREPUSCOLO~\cite{canlar2013crepuscolo} and, recently, SureThing~\cite{ferreira2018witness}.
+Following the terminology of SureThing,
+we have a \emph{prover} entity that makes location claims; we can have \emph{witness} entities that endorse the claims; and we have \emph{verifier} entities that check the claim, the endorsements and their evidence
+and makes a decision to issue (or not) a location certificate.
+
+A certificate is a document that is used to prove the ownership and assert a set of attributes related with the owner beyond its identity and public key.
+It includes information about the key, the identity of its owner and the digital signature of an entity that verified the certificate's contents, which we call a Certificate Authority (CA).
+If we guarantee that the signature of the certificate is valid and the software examining the certificate trusts the CA that issued the certificate, then we can use this public key to securely establish the identity and, consequently, we can communicate with the owner of the certificate.
+As mentioned before, in SureThing, we have the provers issuing a Location Claim (LClaim), that can then be endorsed by multiple witnesses.
+After that, the LClaim is sent to the verifier that may accept or reject the issuance of the LClaim.
+Assuming it accepts the LClaim, it will generate a Location Certificate (LCert).
+It is worth noticing that both these documents (Location Claim, the endorsements from the witnesses and the Location Certificate) are all signed documents. 
+A LCert is similar to a X.509 Certificate but for locations and so, the SureThing framework also has Certificate Authorities (CA) that act similarly to the ones in the web.
+These CAs validate the identity of the users involved in the production of a Location Certificate and emit public key certificates while the location verifier emits location certificates, which are signed statements about the presence at a specific time and place.
+Since both CAs are based on the same ideas, then it will be expected that they also share the same problems.
+If a CA gets compromised, forged LCerts or certificates can be issued which can cause a malfunction in the application.
+
+Our approach is to bring what is called Certificate Transparency in the World Wide Web environment to the SureThing framework in the form of \emph{Location Certificate Transparency}.
+Thus, the verifiers, when receiving a Location Claim issued by a prover, need to generate the Location Certificate and submit it to a tamper-proof append-only verifiable public log so that it can be revised in the future if anyone wants to.
+Table~\ref{table:1} shows that a LCert consists in a Location Verification signed by the verifier.
+The contents of a Location Verification can be checked in Table~\ref{table:2}. So, the Location Verification has the verifierId, the claimId that points to the original Location Claim of the prover, all the endorsementIds, the time, the evidenceType and the evidence itself.
+
+\begin{table}[h!]
+    \centering
+    \begin{tabular}{ |p{6cm}||p{6cm}|p{6cm}|p{6cm}|  }
+     \hline
+     \multicolumn{2}{|c|}{Location Certificate (LCert)} \\
+     \hline
+    Location Verification   & Verifier Signature\\
+     \hline
+    \end{tabular}
+     \caption{Contents of a Location Certificate}
+     \label{table:1}
+\end{table}
+
+\begin{table}[h!]
+    \centering
+    \begin{tabular}{ | m{11 em} | } 
+      \hline
+      \textbf{Location Verification}\\ 
+      \hline
+      verifierId\\ 
+      \hline
+      claimId\\ 
+      \hline
+      endorsementIds\\ 
+      \hline
+      time\\ 
+      \hline
+      evidenceType\\ 
+      \hline
+      evidence\\ 
+      \hline
+    \end{tabular}
+    \caption{Contents of a Location Verification}
+    \label{table:2}
+\end{table}
+
+This log has other types of clients, namely \emph{monitors} and \emph{auditors}.
+
+Monitors are periodically contacting the log servers to watch for suspicious LCerts.
+A suspicious LCert can be a certificate that says that a user is in a place at a specific time, and then another certificate says that the same user is in another place, which is physically impossible to happen in the time interval between certificates.
+An example can be a certificate saying that a user is in Portugal and, one minute later, another certificate says the same user is in Sweden.
+We can then conclude that at least one of the certificates is suspicious, if not both.
+
+Auditors can verify that a log is consistent, has added the new entries and was not corrupted by someone retroactively inserting, deleting or modifying location certificates.
+These two clients can communicate between each other, also known as \emph{gossip}, in order to detect inconsistent views of the logs.
+The goal of Location Certificate Transparency is to make the issuance and existence of location certificates open to scrutiny by application owners, CAs, and application users.
+There are other possible alternatives to Certificate Transparency in the World Wide Web environment and they have their own pros and cons.
+We discuss them later in section~\ref{sec:ct-alternatives}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Objectives}
+\label{section:objectives}
+
+The main objective of this work was to develop a public location certificate ledger able to store location certificates that can not be forged and offering third-party-verifiable location certificates.
+This work in specific helps to detect the tampering of location certificates and also suspicious LCerts as it provides a transparent view of all the location certificates that are being issued and their contents.
+We will develop the ledger and use it for storing certificates with integrity guarantees so that we can use them for future revalidation.
+Another objective is to have the possibility of accessing the records of a prover or a witness so it can be classified as trustworthy or not, which will be used to validate a present proof.
+The work was validated in the context of application user cases such as \emph{Smart Tourism} and \emph{Medical Appointments}.
+These use cases will require specific location proof monitors to detect suspicious instances, and to prevent ongoing attacks and/or deter future attacks.
+
+
+\section{Contributions}
+\label{section:contributions}
+
+Given the objectives, the main contributions of this work are: design of the location certificate ledger conceptual architecture, implementation of a ledger that stores issued location certificates with tamper-detection mechanisms, implementation of third-party verification with monitor and auditor procedures and validation of the requirements with use cases, namely, smart tourism and medical appointments applications.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Dissertation Outline}
+\label{section:outline}
+
+The remainder of the document is structured as follows.
+Chapter~\ref{chapter:background} provides background and related work in the area of Certificate Transparency and tamper-detection.
+Chapter~\ref{chapter:solution} presents the use cases and requirements needed for our system.
+Chapter~\ref{chapter:implementation} details the architecture of our solution along with its communication protocols, security mechanisms and technology used.
+Chapter~\ref{chapter:results} presents an evaluation of the work with details about the environment, attacker model, types of evaluation and its measurements.
+Finally, Chapter~\ref{chapter:conclusion} shows the conclusion and the future work.
+

@@ -1,0 +1,693 @@
+% This is samplepaper.tex, a sample chapter demonstrating the
+% LLNCS macro package for Springer Computer Science proceedings;
+% Version 2.20 of 2017/10/04
+%
+
+% IMPORTANT: write one sentence per line. 
+% It allows better differences comparison in version control systems.
+
+\documentclass[runningheads]{llncs}
+
+\usepackage[hidelinks]{hyperref}
+\usepackage[section]{placeins}
+\renewcommand\UrlFont{\color{blue}\rmfamily}
+\usepackage{graphicx}
+\graphicspath{ {./images/} }
+\usepackage[table]{xcolor}
+\hyphenation{block-chain block-chains}
+
+\begin{document}
+
+\title{\includegraphics[width=0.1\textwidth]{images/IST-logo.png}~ \\[1cm]SureThing Location Proof Transparency}
+
+\author{Pedro Miguel Matias Carvalho\\ Student number: 86499}
+\institute{Instituto Superior T\'{e}cnico, Universidade de Lisboa, Portugal\\
+\email{pedro.matias.carvalho@tecnico.ulisboa.pt}
+\linebreak\linebreak
+Advisor: Prof. Miguel L. Pardal
+\linebreak
+Co-Advisor: Prof. Leonardo S. Rocha
+\linebreak\linebreak
+January 2021}
+
+\maketitle
+
+\pagestyle{plain}
+
+\begin{abstract}
+
+% 100-200 words
+
+The big expansion of mobile and ubiquitous computing has led to the daily use of Location-Based Services.
+In these type of services, the location is detected by the device and then trusted by the application. However, they may fail or be subject to fraud.
+For many applications, having the device's real location is critical because security decisions require the location to be a certified attribute. 
+In other words, they require Location Proofs (LPs) that prevent location spoofing.
+In the SureThing framework a Certificate Authority (CA) is a trusted entity that may have different roles such as keeping the list of participants and validate their identities.
+In Surething, the provers are the components that issue LPs and the verifiers are the components that make decisions to accept or reject those proofs.
+A problem with this system is when a trusted CA gets compromised. 
+In this case, the system is no longer safe and fraudulent LPs can be issued. 
+However, the main problem is that the history of LP use that was archived is no longer verifiable.
+In order to improve the security of Location-Based Services, we propose Location Proof Transparency, a protocol in which the verifiers register the issued Location Proofs into a tamper-proof append-only verifiable public log.
+We also propose some adaptations from existing monitoring mechanisms and propose mechanisms for ranking the trust in users and location witnesses.
+
+
+
+
+
+
+\keywords{Location Proof \and Certificate Authority \and Certificate \and Location \and Certificate Transparency \and Security}
+\end{abstract}
+
+\tableofcontents
+\listoffigures
+%\listoftables
+\newpage
+
+
+
+\section{Introduction} 
+\label{sec:Introduction}
+
+%Context
+
+%The problem
+
+%Alternatives
+
+%Our approach
+A significant fraction of the growth in information and communication technology is caused by  the expansion of mobile and ubiquitous computing.
+On of the factors behind this growth, this happens since this type of technology is more affordable than a regular computer.
+The downside is that it is a computer with lower capabilities but nowadays, we have mobile phones or wearables with significant computation power.
+This and the availability of GPS and Wi-Fi receivers led to the use of Location-Based Services where the location is captured by the device and then trusted by an application.
+The drawback of this approach is that location can be forged.
+This is an important problem because some apps critically need the real device's location.
+To prevent location spoofing, we need to ensure that the location is a certified attributed which we call as Location Proofs (LP).
+Similarly to the World Wide Web environment with HTTPS, the SureThing framework~\cite{pardaldevice,ferreirasurething} also has Certificate Authorities (CA).
+The main difference between the CAs of the World Wide Web and the CAs of the SureThing Framework is that in the former case the CAs issue certificates and in the latter case they validate the identity of the users involved in the production of a location proof.
+But, before going into more detail, we need to understand the definition of a public key certificate, or simply, a certificate as this will have a central role in this paper.
+A certificate is a document that is used to prove the ownership of a public key.
+It includes information about the key, the identity of its owner and the digital signature of an entity that verified the certificate's contents, which we call a Certificate Authority (CA).
+If we guarantee that the signature of the certificate is valid and the software examining the certificate trusts the CA that issued the certificate, then we can use this public key to securely establish the identity and, consequently, we can communicate with the owner of the certificate.
+Going back to the CAs comparison, since these types of CAs are based on the same ideas, then it will be expected that they also share the same problems.
+If a CA gets compromised, forged LPs or certificates can be issued which can cause a malfunction in the application.
+
+Our approach is to bring what is called Certificate Transparency in the World Wide Web environment to the SureThing framework in the form of \emph{SureThing Location Proof Transparency}.
+Thus, the verifiers, when receiving a location proof issued by a prover, need to submit the location proof to a tamper-proof append-only verifiable public log.
+The log returns a Signed Location Proof Timestamp (SLPT) which is the promise that this LP will be incorporated in the log within a Maximum Merge Delay (MMD).
+After this MMD, the log should have the LP stored.
+Otherwise, we conclude that the log is misbehaving.
+A regular client will receive the SLPT plus the LP whenever it needs to do an operation and will validate both elements and also verify the signature of the SLPT.
+However, there are other types of clients, namely \emph{monitors} and \emph{auditors}.
+Monitors are periodically contacting the log servers to watch for suspicious LPs.
+A suspicious LP can be a proof that says that a user is in a place at a specific time, and then another proof says that the same user is in another place, which is physically impossible to happen in the time interval between proofs.
+An example can be a proof saying that a user is in Portugal and, one minute later, another proof says the same user is in Sweden.
+We can then conclude that at least one of the proofs is suspicious, if not both.
+Auditors can verify the integrity of a log and can also check if a specific LP is in a log.
+These two clients can communicate between each other, also known as \emph{gossip}, in order to detect inconsistent views of the logs.
+There are other possible alternatives to Certificate Transparency in the World Wide Web environment and they have their own pros and cons.
+We discuss them later in the Certificate Transparency section, more precisely in section~\ref{subsec:ct-alternatives}.
+
+
+\subsection{Objectives} 
+\label{sec:objectives}
+
+% Expected contributions
+
+The main objective of the SureThing project is to be able to issue location proofs that can not be forged and that applications can fully trust for them to work correctly.
+This work in specific helps to detect the tampering of location proofs and also suspicious LPs as it provides a transparent view of all the location proofs that are being issued and their contents.
+We will develop the ledger and use it for storing proofs with integrity guarantees so that we can use them for future revalidation.
+Another objective is to have the possibility of accessing the records of a prover or a witness so it can be classified as trustworthy or not, which will be used to validate a present proof.
+The work will be validated in the context of application user cases such as \emph{Smart Tourism} and \emph{Medical Appointments}.
+
+
+\subsection{Overview} 
+\label{sec:overview}
+
+%Road map
+The remainder of the document is structured as follows. 
+Certificate Transparency is discussed in section~\ref{sec:certificate-transparency}. 
+Section~\ref{sec:solution} describes the architecture of the proposed solution. 
+Section~\ref{sec:evaluation} defines the evaluation methodology that will be used to evaluate the system.
+Finally, in section~\ref{sec:conclusion} we conclude the paper.
+
+
+
+\section{Certificate Transparency}
+\label{sec:certificate-transparency}
+
+% (Short) Background
+% Define concepts that are relevant to the work
+
+% Related Work
+% Which works are known as relevant in this area
+% Each section should end with a comparative evaluation. 
+% Finish sections with a work summary on a single sentence. 
+ 
+
+Certificate Transparency is something that is already deployed in the World Wide Web environment for the use of HTTP over TLS (HTTPS) and to fully understand it under the SureThing scope, we need to first understand its main aspects in the HTTPS scope.
+Rescorla~\cite{rescorla2018transport} explains the TLS protocol in detail.
+We start by explaining how we should study the HTTPS ecosystem without missing certificates in section~\ref{subsec:https-ecosystem} and then we talk about the baseline requirements that each certificate needs to respect to be considered valid.
+Afterwards, we analyze possible alternatives to Certificate Transparency in section~\ref{subsec:ct-alternatives}.
+Then, in section~\ref{subsec:ct-system}, we study the system used for logging TLS certificates where we describe the most important concepts in this system.
+Also, in order to assure the correctness of Certificate Transparency, we also discuss some Gossip protocols, summarize the different Signed Certificate Timestamp (SCT) delivery methods and then procede to analyze the CT logs root stores in section~\ref{subsec:ct-characteristics}.
+When a certificate is submitted to a log, the log returns an SCT which is a proof that the certificate will be stored in that specific log within a Maximum Merge Delay (MMD).
+After that Maximum Merge Delay, the certificate should be in the log. Otherwise, we conclude that the log is not working properly.
+In the following section, section~\ref{subsec:ct-discussion} we discuss the risks of CT and why it has a significant adoption.
+We also study how to prevent the leakage of information and how to use private subdomains in CT.
+Another key factor of this system is the reliability of monitors which we also cover, and finally, we state what are some of the consequences of this system.
+
+
+\subsection{HTTPS Ecosystem}
+\label{subsec:https-ecosystem}
+
+\textbf{Lifecycle of a Certificate} \newline \newline
+Chokhani et al.~\cite{chokhani2003internet} defined the possible states of a certificate in the web.
+Here we show them all:
+\newline \textbf{Certificate Enrollment}
+\newline In this phase, the user requests a certificate to a CA. This request has the public key and some enrollment information. The CA then verifies this information based on its established policy rules,creates,posts and then sends the certificate to the user. (When the certificate is sent to the user, it is also stored in a Certificate Transparency Log.)
+Throughout the distribution of the certificate, the CA sets policies that affect the use of the certificate. \newline
+\textbf{Certificate Validation}
+\newline When a certificate is used, the CA checks the status of the certificate and verifies that the certificate is still valid, which means that it is not in its Certificate Revocation List (CRL) (and that the certificate exists in some CT logs). \newline
+\textbf{Certificate Revocation}
+\newline Every certificate has an expiration date that defines when the certificate becomes invalid. However, a certificate can be revoked earlier, if needed to, for example, if the certificate is lost or the person the certificate was issued to is leaving the company. In order to do this, the CA adds the certificate to its CRL. \newline
+\textbf{Certificate Renewal}
+\newline When a certificate expires and if the certificate policy allows it, the certificate can be automatically or manually renewed. When doing this, we have the option of generating a new pair of public/private keys. \newline
+\textbf{Certificate Destruction}
+\newline When a certificate is no longer in use, the certificate should be destroyed along with the associated private key. This is useful because it helps avoiding the use of a compromised certificate. \newline
+\textbf{Certificate Auditing}
+\newline This step includes tracking the creation,expiration and revocation of certificates. \newline \newline \newline
+\textbf{Complete View of the HTTPS Ecosystem} \newline \newline
+Previous studies about the HTTPS ecosystem are incomplete since their ideas were based on a fractured view of what is the HTTPS ecosystem in general.
+VanderSloot et al.~\cite{vandersloot_towards_2016} found out that IPv4 scanning misses more than two-thirds of valid certificates and CT logs miss 10\% of valid certificates.
+However, they developed a new methodology that combines the Censys and CT data which retrieved 99.4\% of all the existent valid certificates.
+This study is relevant because it provides a tool that makes future studies more credible as it permits to have a global notion of the HTTPS certificates.
+
+Gustafsson et al.~\cite{kaafar_first_2017} also talked about the current situation of Certificate Transparency namely how it is deployed.
+By passively collecting measurements in a university network and monitoring some CT logs, they found out some differences between CT logs like the selection of root stores and how the certificates are added to the logs.
+Google operated logs use large root stores and add certificates through crawling which results in a greater diversity of certificates. They also include more certificates with weak keys or hashes than the CA operated logs.
+\newline Their research was based on three types of certificates: Domain Validation (DV), Organization Validation (OV) and Extended Validation (EV).
+
+DV is the lowest level of validation, and verifies that whoever requests the certificate controls the domain that it protects.
+
+OV verifies the identity of the organization of the certificate applicant.
+
+EV also verifies the identity of an organization but it represents a higher standard of trust than OV and requires more rigorous validation checks to meet the standard of the CA/Browser Forum’s Extend. \newline \newline \newline
+\textbf{Baseline Requirements} \newline \newline
+In order to provide an industry standard for the behavior of CAs in the context of HTTPS, the certificates have some Baseline Requirements that must be respected to be considered valid.
+Some studies investigated the Baseline Requirements’ adherence of certificates found in CT logs and through active scans, and pinpointed the results to the respective issuing CAs. Comparing both CT logs and active scans, the authors found that logged certificates exhibit fewer violations~\cite{gasser_log_2018}.
+
+
+\subsection{Possible Alternatives to Certificate Transparency}
+\label{subsec:ct-alternatives}
+
+Laurie~\cite{laurie_certificate_2014-1} discusses about the problem of having a CA mis-issuing certificates in the HTTPS ecosystem.
+He refers the constraints of the actual problem and what are the alternatives to CA's along with its drawbacks. 
+There are 4 alternatives to CAs which are \emph{pinning},\emph{notaries},\emph{DNSSEC} and \emph{Bitcoin-based solutions}.
+\newline \textbf{Pinning}
+\newline In pinning, the websites advertise which certificates (or CAs) are correct to them with the browser rejecting any certificate that was not advertised. These pins have a predefined lifetime. The problem is that if you lose your key before the pinning expires, your site will not work until that pin expires.
+\newline \textbf{Notaries}
+\newline In notaries, the idea is to scan the Internet periodically and to insert the certificates into a notary log in order to check how frequent a specific certificate appears in the log. If the certificate does not appear in the log or it appears but infrequently then the certificate might be viewed with some suspicion. This solution also presents several issues:
+\begin{itemize}
+    \item If a site changes its certificate, the notary will state that that certificate is suspicious;
+    \item This approach implies an out-of-band check;
+    \item If an attacker deploys a certificate widely, the notaries will think that everything is good;
+    \item It introduces a new trusted third party.
+\end{itemize}
+\textbf{DNSSEC} \newline
+DNSSEC (Domain Name System Security Extensions) has two mechanisms: DANE (DNS-based Authentication of Named Entities) and CAA (Certification Authority Authorization) regarding this problem and both of them associate certificates or CAs with hosts by having DNS records for the host's name. Their big difference is how the records are used. In DANE, clients check the records when connecting to servers. In CAA, CAs check the records when issuing certificates. If the CA is included in the CAA record for the new certificate, then it should issue the certificate. Otherwise, it should not issue it. This solution has some problems:
+\begin{itemize}
+    \item Malicious CAs can mis-issue a certificate because they will not consult the CAA record;
+    \item This system introduces new trusted third parties;
+    \item DNSSEC is not widely deployed;
+    \item Some clients can not get DNSSEC records because their routers do not support DNSSEC.
+\end{itemize}
+\textbf{Bitcoin-Based Solutions} \newline 
+Bitcoin-based solutions have also their disadvantages because they are costly solutions in terms of energy spent and they introduce new trusted third parties.
+In order to overcome this flaws, Laurie proposes Certificate Transparency. The protocol is described in detail in the next section and he also states that there are other uses of transparency like Revocation Transparency and Binary Transparency.
+
+\subsection{Protocol for Logging TLS Certificates}
+\label{subsec:ct-system}
+
+Laurie et al.~\cite{laurie_certificate_2013} described a system for publicly logging Transport Layer Security (TLS) certificates as they are issued. 
+In this system, anyone can audit Certificate Authority (CA) activity to see if suspect certificates are being issued or even review the certificate logs themselves.
+The goal is to have logging as one of the criteria for a valid certificate which means that clients will eventually refuse to accept certificates that are not logged.
+Therefore, CAs are forced to log every certificate that they issue.
+When a certificate is submitted to the log, the log must return a Signed Certificate Timestamp (SCT), which corresponds to the log's promise of incorporating the certificate in the Merkle Tree within a Maximum Merge Delay (MMD).
+The append-only property of these logs is achieved using Merkle Hash Trees that are described by Merkle~\cite{merkle1987digital} and by Mykletun et al.~\cite{mykletun2003providing} but in a simpler way.
+These are used to show that any version of the log is a superset of the previous version. 
+This data structure is also helpful as it prevents us to trust the logs: if a log tries to show different views to different people, this can be detected by comparing tree roots and consistency proofs.
+
+
+\subsubsection{Merkle Hash Trees}
+The Merkle Tree Hash’s input is a list of entries that are going to be hashed using SHA-256. Thus, forming the leaves of the Merkle Hash Tree. The output is going to be a 256-bit Merkle Tree Hash (MTH).
+
+Given an ordered list of n entries D[n] = \{d(0), d(1), ..., d(n-1)\}, the Merkle Tree Hash(MTH) is defined as follows: \newline
+If the list is empty, then the MTH is the hash of an empty string: 
+\[MTH(\{\}) = SHA-256()\]
+If the list has one element (also known as a leaf hash), then the MTH is: 
+\[MTH(\{d(0)\}) = SHA-256(0x00 \parallel d(0))\]
+Finally, for n \textgreater 1, let k be the largest power of two smaller than n. The Merkle Tree Hash of an n-element list D[n] is then defined recursively as
+\[MTH(D[n]) = SHA-256(0x01 \parallel MTH(D[0:k]) \parallel MTH(D[k:n]))\]   
+where $\parallel$ stands for concatenation and D[k1:k2] represents the list \{d(k1), d(k1+1),..., d(k2-1)\} of length (k2 - k1).
+
+\subsubsection{Merkle Audit Proofs}
+A Merkle audit path is the list of missing nodes required to compute the nodes leading from a leaf to the root of the tree. If the root computed from the audit path and the true root are a match, then the audit path is proof that the leaf exists in the tree.
+
+Given an ordered list of n entries to the tree, D[n] = \{d(0), ..., d(n-1)\}, the Merkle audit path PATH(m, D[n]) for the input d(m), 0 \textless= m \textless n, is defined as follows: \newline
+The path for the single leaf in a tree with a one-element input list D[1] = \{d(0)\} is empty: 
+\[PATH(0, \{d(0)\}) = \{\}\]
+For n \textgreater 1, let k be the largest power of two smaller than n. The path for the element d(m) in a list of n \textgreater m elements is then defined recursively as: 
+\[PATH(m, D[n]) = PATH(m, D[0:k]) : MTH(D[k:n])\] for m \textless k; and
+\[PATH(m, D[n]) = PATH(m - k, D[k:n]) : MTH(D[0:k])\] for m \textgreater= k,
+\newline where : stands for concatenation of lists and D[k1:k2] represents the list \{d(k1), d(k1+1),..., d(k2-1)\} of length (k2 - k1). \newline
+\textbf{Example of audit proofs} \newline
+Figure~\ref{fig:audit-proof} shows an example of a Merkle tree.
+This is the Merkle tree that we are going to use to show some examples of audit proofs.
+For example, the audit path for d0 is [b, h, l] because, if we have d0, then we have a.
+To build g we need b. Then, we need h to build k and finally we need l to build ``hash''.
+Another example can be the following: the audit path for d6 is [i, k].
+This time we have d6 which means we also have j. To build l we need i and finally to build ``hash'' we need k.
+
+\begin{figure}[h!]
+  \centering
+  \includegraphics[scale=0.5]{images/exampleAuditProof.png}
+  \caption[Merkle Tree Example]{Merkle Tree Example, adapted from~\cite{laurie_certificate_2013}}
+  \label{fig:audit-proof}
+\end{figure}
+
+\subsubsection{Merkle Consistency Proofs}
+A Merkle Consistency Proof allows you to confirm the tree’s append-only property.
+The most recent version of the tree includes everything that was in the earlier version, in the same order, and all new elements come after the elements in the older version.
+If we consider m as the number of elements in the older version and n the number of elements in the most recent version, where m \textless= n, we can say that a consistency proof must contain a group of intermediate nodes enough to confirm MTH(D[n]), such that a subgroup of the same nodes can be used to verify MTH(D[0:m]). 
+
+The Merkle consistency proof PROOF(m, D[n]) for a preceding Merkle Tree Hash MTH(D[0:m]), 0 \textless m \textless n, considering an organized list of n tree entries, D[n] = \{d(0), ..., d(n-1)\}, is defined as: 
+\[PROOF(m, D[n]) = SUBPROOF(m, D[n], true)\]
+The subproof for m = n is empty if the boolean is set to true as it indicates that there were no changes made to that particular subtree, implying that its MTH is known: 
+\[SUBPROOF(m, D[m], true) = \{\}\]
+Otherwise, the subproof for m = n is the MTH(D[0:m]): 
+\[SUBPROOF(m, D[m], false) = \{MTH(D[m])\}\]
+For m \textless n, let k be the largest power of two smaller than n. The subproof may be defined recursively as it follows: \newline
+If m \textless= k, the right subtree entries D[k:n] only exist in the current tree. We prove that the left subtree entries D[0:k] are consistent and add a commitment to D[k:n]:
+\[SUBPROOF(m, D[n], b) = SUBPROOF(m, D[0:k], b) : MTH(D[k:n])\]
+If m \textgreater k, the left subtree entries D[0:k] are identical in both trees. We prove that the right subtree entries D[k:n] are consistent and add a commitment to D[0:k]:
+\[SUBPROOF(m, D[n], b) = SUBPROOF(m - k, D[k:n], false) : MTH(D[0:k])\]
+where : stands for concatenation of lists, and D[k1:k2] represents the list \{d(k1), d(k1+1),..., d(k2-1)\} of length (k2 - k1).
+
+The use of this algorithm can give clear evidence that a log is consistent, meaning that there are not modified certificates in the log and that it has not been branched before. 
+
+\textbf{Example of consistency proofs} \newline
+Figures~\ref{fig:consistency-proof-beginning},~\ref{fig:consistency-proof-middle} and~\ref{fig:consistency-proof-end} show an example of a Merkle tree that was built in three incremental steps to show some examples of consistency proofs.
+The consistency proof between hash0 and hash is [c, d, g, l] where c and g are used to verify the old Merkle tree and d and l are additionally used to show that the new tree is consistent with the old tree.
+Another example is the following: the consistency proof between hash1 and hash is [l].
+This happens because the left subtree of the final tree is the same as in the previous state so we already know those hashes, only needing the l to prove the consistency.
+
+\begin{figure}[h!]
+  \centering
+  \includegraphics[scale=0.5]{images/exampleConsistencyProof1.PNG}
+  \caption[Merkle Tree in first state]{Merkle Tree in first state, adapted from~\cite{laurie_certificate_2013}}
+  \label{fig:consistency-proof-beginning}
+\end{figure}
+
+\begin{figure}[h!]
+  \centering
+  \includegraphics[scale=0.5]{images/exampleConsistencyProof2.PNG}
+  \caption[Merkle Tree in second state]{Merkle Tree in second state, adapted from~\cite{laurie_certificate_2013}}
+  \label{fig:consistency-proof-middle}
+\end{figure}
+
+\begin{figure}[h!]
+  \centering
+  \includegraphics[scale=0.5]{images/exampleConsistencyProof.PNG}
+  \caption[Merkle Tree in final state]{Merkle Tree in final state, adapted from~\cite{laurie_certificate_2013}}
+  \label{fig:consistency-proof-end}
+\end{figure}
+%MP This section will be important. Having some good figures will be key for a clearer text.
+
+\subsubsection{Types of Log Clients}
+
+In this protocol, there are four different types of clients: the \emph{submitters}, the TLS \emph{clients}, the \emph{monitors} and the \emph{auditors} .
+\newline \textbf{Submitters} submit certificates to the log and can use the returned SCT to construct a certificate or use it directly in a TLS handshake.
+\newline \textbf{TLS clients} receive SCTs alongside or in server certificates, and not only do they make a validation of the certificate and its chain, but also validate the SCT by computing the signature from both the SCT data and certificate, and verify the signature using the correspondent log's public key.
+\newline \textbf{Monitors} are the entities that observe logs and check if they behave correctly. 
+Monitors need to inspect every new entry in each log and they may keep copies of entire logs.
+The protocol that they use is the following: \newline
+1. Fetch the current Signed Tree Head (STH). \newline   
+2. Verify its signature. \newline   
+3. Collect all the entries in the tree corresponding to the STH. \newline   
+4. Confirm that the tree made from the collected entries produces the same MTH as the one in the STH. \newline   
+5. Get the current STH. Repeat until the STH changes. \newline   
+6. Check the STH signature. \newline   
+7. Collect all the new entries in the tree corresponding to the STH. If these entries are unavailable for a long period period, then it means the log is misbehaving. \newline 
+8.  Either:   
+
+    1. Verify that the updated list of all entries generates a tree with the same MTH as the one in the new STH.
+    
+    Or, if it is not keeping all log entries:
+    
+    2. Get a consistency proof for the new STH with the previous STH. 
+    
+    3. Verify the consistency proof. 
+    
+    4. Check if the new entries generate the corresponding elements in the consistency proof.
+\newline 9.  Go to Step 5.
+\newline \textbf{Auditors} typically perform two functions: they can verify any pair of STHs from the same log by requesting a consistency proof, and also they can request Merkle Audit Proofs to check if a specific certificate is included in the log or not.
+
+
+\subsection{Certificate Transparency Characteristics}
+\label{subsec:ct-characteristics}
+
+\textbf{Certificate Transparency Gossiping} \newline \newline
+Another important aspect is that of CT data replication, usually designated as \emph{gossiping}.
+Although required in the security model of CT, it does currently not have any significant deployment.
+Therefore, Chuat et al.~\cite{chuat_efficient_2015} proposed some Gossip protocols to detect these anomalies without losing privacy and with a small overhead.
+\begin{figure}[h!]
+  \includegraphics[scale=0.6]{images/generalGossipFramework.PNG}
+  \caption[General Framework for both protocols]{General Framework for both protocols, adapted from~\cite{chuat_efficient_2015}}
+  \label{fig:general-framework-gossip}
+\end{figure}
+The general framework of these protocols is shown in figure~\ref{fig:general-framework-gossip}.
+As we can see, in the beginning, the server submits the certificate to the log and receives the correspondent SCT.
+Then, the client gossip the first message, m1, and the server responds with the certificate, the correspondent SCT and a gossip message m2.
+The content of these messages is what varies in both protocols.
+In the protocol where they only exchange STHs, the message is simply a valid STH.
+In the second protocol, they exchange STHs and consistency proofs, so the content of these messages consists in m = (Sa,Sb,Pa,b) where Sa is the STH of a tree with size a, Sb is the STH of a tree with size b and Pa,b is the consistency proof between tree sizes a and b.
+After this exchange of messages, both the client and the server update their local state.
+Depending on the content of the received message, they may need to request a proof from the log to conclude this update.
+If an anomaly is discovered, the client reports it to a monitor.
+Finally, if we have a system with multiple logs, we can execute the protocol in parallel for each log.
+After they test both protocols, they concluded that the protocol with better results was the one where they gossiped both consistency proofs and STHs. \newline \newline \newline
+\textbf{SCT Delivery Methods} \newline \newline
+Nykvist et al.~\cite{beverly_server-side_2018}  not only analyzed the SCT usage among the one million most popular web domains but also their SCT delivery method.
+There are three types of SCT delivery methods: X.509v3 extension, TLS Extension and OCSP stapling.
+In the X.509v3 extension the CA submits the certificate to the logs, obtains the corresponding SCTs and bundles them together with the certificate. The server then delivers a bundle to the client that contains the certificate plus the SCTs.
+\newline In the TLS extension the server submits the certificate, obtained from the CA, to the logs and then gets the correspondent SCTs and delivers them to the client.
+\newline Using OCSP stapling, the server obtains an OCSP stapled SCT bundle that the CA creates after obtaining the SCTs.
+\newline They concluded that the majority of domains opts to use the simplest solution, X.509v3 extension, because it does not require changes in the server.
+However, some organizations that want to give a better performance to their users seem to use the TLS Extension as it provides a fastest delivery of SCTs to the users than the other two methods.
+They also stated that SCT delivery has low overhead and that most of the top domains use SCT's.
+\newline A possible drawback is the fact that most of the CAs prefer the simplest solution (X.509v3 extension) while their customers may benefit from the fastest one (TLS Extension). \newline \newline \newline 
+\textbf{Certificate Transparency Logs Root Store} \newline \newline
+Korzhitskii and Carlsson~\cite{korzhitskii_characterizing_2020} analyzed the CT logs root store from the Apple, Microsoft and Mozilla stores.
+They found out that, even though the log's root stores are growing, they still do not cover the same amount of certificates as the roots trusted by major software vendors such as Apple, Microsoft and Mozilla.
+To conclude, they also found problems in the management of these CT logs root store, namely, the existence of duplicate entries in the root list.
+
+
+\subsection{Discussion}
+\label{subsec:ct-discussion}
+
+\textbf{Possible Risks of CT And Reasons Behind its Significant Adoption} \newline \newline
+Certificate Transparency was built to improve the security of the web Public Key Infrastructure (PKI).
+PKI is a technology used to authenticate users and devices and its objective is to securely associate a key with an entity. 
+It consists in having some trusted parties (CAs) to digitally sign documents certifying that a particular key belongs to a particular user (Certificate Signing Request).
+Thus, originating a Certificate which corresponds to the final document already signed that binds a key with a user.
+
+However, Stark et al.~\cite{stark_does_2019} state that, if CT is to become mandatory, end-users will have some problems when they are flooded with warnings and errors.
+Since these users react unsafely when facing errors and warnings, it is important that the errors and warnings happen in a minimal way.
+They also explain what are the possible risks in CT deployment, such as log disqualifications and improperly implemented server-side SCT delivery, and also what are the key factors that support the adoption of CT. 
+For example, CT can be deployed by a small number of companies, usually big ones like Apple,Google and Mozilla, and its adoption does not require individual action by site owners. \newline \newline \newline
+\textbf{Certificate Transparency With Privacy} \newline \newline
+Eskandarian et al.~\cite{eskandarian2017certificate} applied cryptographic solutions to prevent the leakage of private information in CT logs.
+They developed a protocol for exposing misbehaving logs without losing privacy where a prover (web browser) proves that it has an SCT y whose timestamp is between the timestamps of two adjacent log entries: x and z.
+Since the Merkle tree is ordered by timestamp, this proves that entry y is missing from the log.
+They also developed a way to use private subdomains in Certificate Transparency.
+Finally, they showed how we can use short-lived certificates in CT.
+A short-lived certificate is a certificate with a short validity period.
+These certificates are useful because a client does not need to check the validity of them.
+They also do not need to be revoked, the domain owner simply needs to issue a new certificate.
+Going back to the problem, it is impossible to put every single short-lived certificate in a CT log because the size of the log would be huge.
+So, the idea is to allocate one log entry to a large number of short-lived certificates.
+This entry will have a flag to specify that it is in reality a set of short-lived certificates and will also include the root of the Merkle Tree of all the short-lived certificates of that entry.
+When a user accesses a log entry that uses these type of certificates, auditors will receive a proof that the SCT for that certificate is in the Merkle Tree whose root appears in the corresponding log entry. \newline \newline \newline
+\textbf{Reliability of CT Monitors} \newline \newline
+Since the number of certificates is increasing at a significant growth rate, it is almost impossible for a domain owner to do a monitor's job by himself.
+However, Li et al.~\cite{li2019certificate} reported that well-known third party monitors can not guarantee the return of the complete set of certificates for a domain and they even suspect that combining the results of all these monitors can still retrieve an incomplete set.
+This happens because they are using a reference set to approximate the complete set of valid certificates for a specific domain. This set consists in the union of the certificates returned by all five monitors for a specific domain.
+They also state that the reasons behind this unreliability are the following: 
+\begin{itemize}
+    \item The monitors do not monitor every single log;
+    \item The monitors may not be able to process records in time;
+    \item Some monitors miss certificates that are only stored in the format of a precertificate;
+    \item The services of these monitors are not fault-tolerant;
+    \item Some domains are not supported by some monitors;
+    \item Some monitors limit the number of records for each search.
+\end{itemize}
+This is a problem because we are going to have certificates in the logs that are invisible to the domain owners whether they are good or fraudulent certificates. \newline \newline \newline 
+\textbf{Certificate Transparency Consequences} \newline \newline
+Certificate Transparency was built to address some attacks but at the same time, it is raising new threats.
+A study has revealed three major concerns regarding this topic.
+The first problem is that the bulk of certificates is logged to very few logs, originating a fragile ecosystem in the sense that if one of this major logs turns out to be distrusted, all the SCTs that it emitted are going to be invalid. 
+Another problem is that the Common Name (CN) and Subject Alternative Name (SAN) fields in the certificates contain fully qualified domain names that often include subdomains that can reveal information about the service and software for which the subdomain is used.
+The last problem is that leaked domain names are actively used in Internet scanning, where some of it may be malicious~\cite{scheitle_rise_2018}.
+Another study also revealed leaked user and enterprise information (usernames, emails, names, business relationships and unreleased products) just by looking to the domain names in CT logs~\cite{roberts2019certificate}.
+
+
+\subsection{Summary}
+\label{subsec:rel-work-summary}
+
+Location Proof Transparency is similar to the existent Certificate Transparency in the HTTPS ecosystem, which we analyzed in this section along with its components, possible alternatives, risks and consequences.
+The main components that we showed were the following ones:
+\begin{itemize}
+    \item We explained the lifecycle of a certificate and its baseline requirements;
+    \item We briefly studied the HTTPS ecosystem and we looked into possible alternatives for certificate transparency;
+    \item We also looked into a protocol for logging TLS certificates along with the gossip protocol that it uses;
+    \item We explained the SCT delivery methods that are used and analyzed the logs root stores.
+    \item The last components of CT that we approached were how to have CT with privacy and the reliability of CT monitors.
+\end{itemize}
+
+% End with a synthesis, a table about various solutions, which features are interesting, which we want to have. 
+
+%\begin{table}[!htb]
+%  \centering
+%    \begin{tabular}{ |c|c|c| } 
+%      \hline
+% cell1 & cell2 & cell3 \\ 
+% cell4 & cell5 & cell6 \\ 
+% cell7 & cell8 & cell9 \\ 
+%      \hline
+%    \end{tabular}
+%  \caption[Table caption shown in TOC.]{Table caption.}
+%  \label{tab:aeroCoeff}
+%\end{table}
+
+%This how you make a reference to Table~\ref{tab:aeroCoeff}.
+
+
+
+\section{Solution Architecture} 
+\label{sec:solution}
+
+%PC API and trust boundaries(subset of functionality and access control permissions)
+
+% How will the solution address the problem and solution requirements
+
+% 
+
+% High-level description of the proposed system
+% Cover overall structure and behavior of core component
+
+% Choice of tools, programming languages, hardware, etc.
+%PC REST or gRPC(important to have IDL specification)
+
+% How will the architecture be developed? First components to implement and why.
+
+% Expected technical obstacles
+Our infrastructure, which we call Location Proof Infrastructure (LPI) contains different entities that perform different tasks and help us achieve the transparency we need.
+These entities are: \emph{Log Server}, \emph{Certificate Authority}, \emph{Monitor}, \emph{Auditor}, \emph{Mobile App Server(Verifier)} and \emph{Mobile App Client(Prover)}.
+\textbf{Log Servers} store logs of Location Proofs (LP) in an append-only way.
+They are also public, so everyone can audit them if needed to.
+The proofs are created by a prover and sent to a verifier that submits them to the log.
+However, they are not stored in this exact moment.
+Instead, the log server returns a Signed Location Proof Timestamp (SLPT) which acts as a promise that this specific proof will be stored in the log within a fixed interval of time called Maximum Merge Delay (MMD). \newline
+\textbf{Certificate Authorities} are the ones responsible for validating the identity of both the prover,verifier and witnesses involved in the creation of a location proof. \newline
+\textbf{Monitors} are services that watch for suspicious location proofs. 
+To do that, they contact the log server and download an entire copy of the log.
+They also verify the consistency between versions of the log.
+Finally, they may also be used as a search mechanism that retrieves location proofs for a criteria, for example, all location proofs for a particular device.
+\textbf{Auditors} can verify if a log is behaving correctly and is consistent.
+To do this, they send two Signed Tree Heads (one for an old version of the Merkle tree of location proofs and one for a newer version) to the log server and the log server calculates the consistency proof and sends the result back to the auditor.
+These Signed Tree Heads can be obtained through the execution of a gossip protocol between auditors and monitors where they exchange Signed Tree Heads.
+They can also check if a particular location proof appears in the log. \newline
+The \textbf{Mobile App Server(Verifier)} and the \textbf{Mobile App Client(Prover)} form a mobile app that needs to use location proofs to ensure its correct behaviour.
+In the SureThing scope, we already have two use cases, the smart tourism and medical appointments.
+The first use case already has a mobile app prototype called CROSS and the second one is still in development but the core idea of these apps is to use location proofs to prove that the user was in a specific place at a specific time.
+So, the mobile app client(prover) issues a location proof and sends it to the server(verifier).
+The verifier, then submits the proof to the log, receives the SLPT and finally it returns to the application the location proof and the SLPT.
+Meanwhile, the CA has already validated the identity of all the elements involved in a proof, regardless of being a prover,verifier or even a witness.
+A client may also want to know if a specific SLPT that he holds is really in the log so, he sends the SLPT to an auditor and the auditor forwards it to the log server.
+The log server calculates the audit proof and returns the result (audit path and the STH) to the auditor so that he can check if the log is telling the truth.
+If everything is correct, the auditor returns the audit result to the client.
+
+\begin{figure}[h!]
+  \includegraphics[width=1\columnwidth]{images/LPI.png}
+  \centering
+  \caption[Location Proof Infrastructure]{Location Proof Infrastructure}
+  \label{fig:location-proof-infrastructure}
+\end{figure}
+
+Figure~\ref{fig:location-proof-infrastructure} provides an overview of the interactions between all the entities that are part of the Location Proof Infrastructure.
+
+\subsection{Communication protocols} 
+\label{subsec:communication-protocols}
+
+To achieve this architecture and after studying some possibilities we were left with two options: REST and gRPC.
+Both have their pros and cons.
+On one hand, the REST API mainly uses HTTP 1.1 and the format of the payload is normally JSON, which is a textual format.
+On the other hand, gRPC uses HTTP/2, that fixes some problems that the previous version has like latency related issues.
+The format of the payload that it uses is Protobuf which is a very efficient format if we compare to the JSON format.
+However, since the browser support to gRPC is not as mature as the REST support, if you want to use a gRPC service from a web application you need to use a REST API gateway to expose your service and a reverse proxy to translate the requests and responses.
+This makes us lose most of the benefits of gRPC.
+And, since one of the main objectives of this architecture is to have a public log server that everyone can audit, it is clear that REST is the most suitable option.
+So, the log server will have a set of URL's where it receives requests and sends responses, namely for audit proofs, consistency proofs, location proofs and to make copies of its contents.
+The mobile app that is already implemented is also using the REST API for its communications.
+Communications that involve monitors will also use REST as monitors will need to provide a public search service of location proofs.
+The fact that we have a majority of entities requiring the use of REST leads us to define REST as our communication protocol for the whole infrastructure.
+
+
+\subsection{Security} 
+\label{subsec:security}
+
+In this section we are going to divide the the entities of the architecture in two groups: \textbf{Trusted Entities} and \textbf{Untrusted Entities}.
+The log server will be an untrusted entity and so, everything that a log does will be verified by other trusted entities like monitors and auditors.
+In the case of a prover issuing an invalid location proof, monitors will be there to detect it and nothing bad will happen to the system.
+Monitors can also have the secondary function of acting as auditors but, as of now, we will leave these two as separate entities for an easier understanding.
+The certificate authority will be a trusted entity that validates the identity of the elements involved in the creation of a location proof.
+We also assume that the mobile server app is a trusted entity and the mobile app client is an untrusted entity.
+Everything that the client does, the server will validate.
+The fact that we will use HTTPS (Hypertext Transfer Protocol Secure) also gives us some benefits.
+HTTPS protects the privacy and integrity of the exchanged data between two entities, it protects from man-in-the-middle attacks and the encryption of communications between a client and a server preserves the communications against eavesdropping and tampering.
+
+\subsection{Technology} 
+\label{subsec:technology}
+
+The mobile app server and client, which are already implemented, are using different technologies.
+The client application was built to work in the Android Operating System and the server was built using Go.
+For the remaining entities we were torn between Java, Python and Go as they are some of the most used programming languages currently on the market.
+However, our final choice will be Java due to the following reasons:
+Java is an OOP language where we can define different classes for different entities of the architecture. This helps us because we can separate the actions of each entity within its own file so we can have a better understanding of who does what;
+Java is a language that can run everywhere;
+Java supports multithreading.
+\newline The first two reasons put Go away as an option as this language is not an OOP language and Go compiles for a specific OS and CPU architecture.
+On the other hand, Java, with the JVM (Java Virtual Machine), can run in every machine that has Java installed.
+The last reason puts Python away as Python has GIL (Global Interpreter Lock) which ensures that only one thread is executing Python code at a time.
+This means that we can not use more than one CPU core or separate CPUs to run threads in parallel.
+It is true that there are other implementations of Python like Jython or IronPython that do not have this problem but the original one (CPython) has it.
+
+\subsection{Summary} 
+\label{subsec:architecture-summary}
+
+In this section we proposed a solution that provides transparency to all the location proofs that are being issued.
+What this means is that anyone can see the emitted location proofs in a public log that is working in append-only mode.
+The communication between the involved entities of this infrastructure will use a HTTPS REST API and the entities will be programmed in Java and will run in a Windows or Linux machine.
+
+
+%\begin{figure}[h]
+%\includegraphics[width=0.66\columnwidth]{architecture.pdf}
+%\centeringhttps://www.overleaf.com/project/5f6f14b6a9b2b800014f5a43
+%\caption[Example system architecture shown in TOC.]{Example system architecture.}
+%\label{fig:architecture}
+%\end{figure}
+
+% prefer Vectorial PDF format for images
+
+%This is how you make a reference to Figure~\ref{fig:architecture}.
+
+
+
+\section{Evaluation Methodology} 
+\label{sec:evaluation}
+
+The solution will be evaluated both quantitatively and qualitatively.
+To do so, prototypes of all the entities explained in section~\ref{sec:solution} will be built using the respective technologies described in section~\ref{subsec:technology}.
+In order to have precise and reproducible results, we show an evaluation environment in section~\ref{subsec:evaluation-environment}.
+In section~\ref{subsec:qualitative-evaluation} we present the qualitative evaluation so that we can check if the requirements are met or not.
+Finally, in section~\ref{subsec:quantitative-evaluation} we describe the quantitative evaluation of the system comprising of its performance.
+
+% How will the solution be evaluated?
+
+% Experiments and questions their results will answer (hopefully)
+
+\subsection{Evaluation Environment} 
+\label{subsec:evaluation-environment}
+
+ For the purpose of having an evaluation that can be easily reproduced and reliable we have to establish an environment that works on a real world, or at least that tries to simulate it in detail.
+ So, our approach is to use the prototype that is already built for the mobile app client and server for CROSS, the smart tourism application.
+ The remaining entities, namely the log server, monitors and auditors are all going to be deployed in Internet servers because of the reasons mentioned above.
+ 
+\subsection{Qualitative Evaluation} 
+\label{subsec:qualitative-evaluation}
+
+In this section we are going to enumerate the requirements of our work and how can they be evaluated.
+The list proceeds as follows:
+\begin{itemize}
+    \item Requirement 1: Since anyone can turn out to be a monitor or an auditor, we have to guarantee that these entities can run without any hardware restrictions. To verify this, we only need to check with these entities if they needed to install something else besides the Java environment. 
+    \item Requirement 2: Another requirement is the need to detect forged location proofs due to the fact that we do not want anyone to use this for his benefit like getting a reward for visiting some specific places in the smart tourism application.
+    So, to validate this, we can emit an invalid location proof on purpose and insert it in the log and we can check that our architecture will be able to detect this misissuance. 
+    \item Requirement 3: The same can be done for a valid location proof.
+    If an app needs a location proof to do something, this can be fetched from a log server so that the app can proceed with its normal operation.
+    \item Requirement 4: The final requirement is the fact that we need to verify the correct behaviour of the log server, namely if a specific location proof is stored in there and if the log is consistent.
+    To do this, the mobile app client simply needs to ask an auditor for an audit and a consistency proof from the log server and if everything checks out, then the app can proceed its work.
+\end{itemize}
+
+\subsection{Quantitative Evaluation} 
+\label{subsec:quantitative-evaluation}
+
+In this section we will focus on the performance of our solution.
+To measure this performance we will need to gather some metrics and analyze them.
+The main metrics that we are going to gather and analyze are the following ones:
+\begin{itemize}
+    \item Detection Accuracy: It measures how many times the proposed solution precisely identifies forged location proofs.
+    This can be measured by emitting and storing some location proofs, where a few of them are invalid and the remaining are valid.
+    Since we know which ones are valid and which are invalid, we can then compare with what the proposed solution considers as valid or invalid.
+    \item Attacker Resistance: It measures how challenging it is for an attacker to not only try to forge a location proof, but also try to manipulate a log.
+    The former can be measured by injecting invalid location proofs in the system.
+    The latter can be quantified by having a log server that is misbehaving on purpose.
+    \item Log Store Time And Capacity: It measures both the time that it is needed for an emitted location proof to be stored in the log server and the log capacity.
+    We can measure this by counting the time that a log needs to store a location proof submitted by a verifier, and also the capacity of a log by storing multiple location proofs.
+\end{itemize}
+
+\section{Conclusion} 
+\label{sec:conclusion}
+
+% Summarize important points of the work
+% Go over the core idea
+% Identify the expected contributions and how they will be materialized
+
+In this paper we studied the current state of certificate transparency in the HTTPS ecosystem and its components.
+We also talked about possible alternatives to certificate transparency along with its pros and cons.
+Finally, we explained some risks and consequences of this type of transparency.
+Then, we proposed a solution in section~\ref{sec:solution} that consists of some entities, each with its own functionalities, and together they work to form an infrastructure that provides location proof transparency.
+We believe that our solution will help to check the validity of the location proofs that are being issued as they are stored in a public log.
+Thus, we can be more secure when using those location proofs for smart tourism or medical appointments, as these two are the current use cases of the SureThing project.
+
+
+% ---- Bibliography ----
+\bibliographystyle{IEEEtran}
+\bibliography{project}
+
+
+
+\appendix
+\section{Work Schedule} 
+\label{sec:schedule} 
+
+We will use an iterative approach to develop our solution that will consist in several sprints.
+Each sprint will contain both a development part and an evaluation part.
+All the sprints, except the first one, will build on top of the previous sprint by fixing bugs and adding new features.
+The first sprint will result in a solution with reduced functionality and the last sprint will result in a finished solution.
+Once the solution is finished, we will evaluate it and, in the end, we are going to conclude the writing of the dissertation.
+
+Future work is scheduled as follows:
+\begin{itemize}
+    \item January-February: Development of the log and its verification elements;
+    \item March: Development of the information propagation algorithm(gossip);
+    \item April: Development of an API where we can then establish different levels of trust in the participants of a proof;
+    \item May: Evaluation of the solution;
+    \item June: Conclusion of the dissertation documents.
+\end{itemize}
+
+% week/month granularity
+
+% use several sprints of development and evaluation
+
+\end{document}
+% The end

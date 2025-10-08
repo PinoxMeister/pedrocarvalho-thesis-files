@@ -1,0 +1,25 @@
+Metadata-Version: 2.1
+Name: surething-proto
+Version: 1.0.3
+Summary: SureThing Protobuf Python classes package
+Home-page: UNKNOWN
+Author: SureThing
+Author-email: miguel.francisco1998@gmail.com
+License: UNKNOWN
+Description: # SureThing-Protobuf
+        SureThing Protobuf Python classes package
+        
+        ## Installation
+        ```bash
+        python -m pip install dist/surething-proto-1.0.2-py3-none-any.whl
+        ```
+        
+        ## Usage
+        ```bash
+        import surething.sureThing_pb2.py
+        ```
+Platform: UNKNOWN
+Classifier: Programming Language :: Python :: 3
+Classifier: License :: OSI Approved :: MIT License
+Classifier: Operating System :: OS Independent
+Description-Content-Type: text/markdown

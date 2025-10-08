@@ -1,0 +1,55 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                                                                      %
+%     File: Thesis_Conclusion.tex                                     %
+%     Tex Master: Thesis.tex                                           %
+%                                                                      %
+%     Author: Andre C. Marta                                           %
+%     Last modified :  2 Jul 2015                                      %
+%                                                                      %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{Conclusion}
+\label{chapter:conclusion}
+
+% Summarize important points of the work
+% Go over the core idea
+% Identify the expected contributions and how they will be materialized
+
+We presented a Location Certificate Infrastructure (LCI) architecture and implementation, to provide Location Certificate Transparency by storing location certificates in a tamper-proof append-only verifiable public log.
+Location Certificates allow for the verification of the location information provided by sensors.
+We built a system that involves, not only a ledger but also, at least a trusted monitor and a trusted auditor, besides the application in use.
+Monitors are constantly contacting the ledger to watch for suspicious LCerts.
+A suspicious LCert is already defined in chapter~\ref{chapter:introduction} but imagining LCert A and LCert B as two different LCerts. LCert A says that the user X is in place Y at a time Z.
+Now, LCert B says that the user X is in place W at a time Z+1.
+However, the distance between the place Y and the place W is too big to be physically doable in 1 unit of time. So, it is obvious that, at least one of the certificates is suspicious, or maybe both.
+Auditors can verify that a ledger is consistent, has added the new entries and was not corrupted by someone retroactively inserting, deleting or modifying location certificates asking for a Consistency Proof and can verify if a specific LCert is stored in the ledger or not asking for an Audit Proof.
+These two ledger clients can communicate between each other, also known as \emph{gossip}, in order to detect inconsistent views of the ledger.
+
+We used other works on smart tourism and medical appointments as our demonstrative use cases.
+After making some performance tests, we concluded that the bottleneck of the system is the process of signing objects, but this is something we can not avoid for security purposes.
+So, we believe that our solution will help to check the validity of the location certificates that are being issued as they are stored in a public ledger in a efficient and reliable way.
+Thus, we can be more secure when using those location certificates for smart tourism or medical appointments, as these two are the current use cases of the SureThing project.
+
+
+
+\section{Achievements}
+\label{section:contributions}
+
+The achievements that we got by developing this system were the following:
+
+\begin{itemize}
+    \item Ledger implementation for the archival and long-term reuse of LCerts;
+    \item Monitor and Auditor implementation;
+    \item The verification of the integrity and authenticity of the stored data is transparent to third parties.
+\end{itemize}
+
+These achievements basically tell that LCerts can be stored for longer periods of time and new parties can recheck what was done, and make trust decisions for the reuse of LCerts for new applications.
+
+% ----------------------------------------------------------------------
+\section{Future Work}
+\label{section:future}
+We now present ideas for future work.
+The first idea is to have LCerts from one application being acceptable by other applications because of transparency.
+The second idea is like a reputation system that discriminates how reliable each witness is in the process of issuing a location certificate based on previous results where more valid LCerts equals to more credibility for the witness.
+Finally, the third idea is to have multiple CAs where each server keeps a blacklist of malfunctioned CAs so that the system does not fail/depend on only one CA. 
+When a CA is considered malfunctioning, all the location certificates that were emitted by entities verified by that CA should be invalidated.

@@ -1,0 +1,254 @@
+% Encoding: UTF-8
+
+
+@inproceedings{gasser_log_2018,
+	address = {Cham},
+	title = {In {Log} {We} {Trust}: {Revealing} {Poor} {Security} {Practices} with {Certificate} {Transparency} {Logs} and {Internet} {Measurements}},
+	isbn = {978-3-319-76481-8},
+	booktitle = {Passive and {Active} {Measurement}},
+	publisher = {Springer International Publishing},
+	author = {Gasser, Oliver and Hof, Benjamin and Helm, Max and Korczynski, Maciej and Holz, Ralph and Carle, Georg},
+	year = {2018},
+	pages = {173--185}
+}
+
+
+@article{scheitle_rise_2018,
+	title = {The {Rise} of {Certificate} {Transparency} and {Its} {Implications} on the {Internet} {Ecosystem}},
+	url = {http://arxiv.org/abs/1809.08325},
+	doi = {10.1145/3278532.3278562},
+	abstract = {In this paper, we analyze the evolution of Certificate Transparency (CT) over time and explore the implications of exposing certificate DNS names from the perspective of security and privacy. We find that certificates in CT logs have seen exponential growth. Website support for CT has also constantly increased, with now 33\% of established connections supporting CT. With the increasing deployment of CT, there are also concerns of information leakage due to all certificates being visible in CT logs. To understand this threat, we introduce a CT honeypot and show that data from CT logs is being used to identify targets for scanning campaigns only minutes after certificate issuance. We present and evaluate a methodology to learn and validate new subdomains from the vast number of domains extracted from CT logged certificates.},
+	language = {en},
+	urldate = {2020-09-26},
+	journal = {Proceedings of the Internet Measurement Conference 2018},
+	author = {Scheitle, Quirin and Gasser, Oliver and Nolte, Theodor and Amann, Johanna and Brent, Lexi and Carle, Georg and Holz, Ralph and Schmidt, Thomas C. and Wählisch, Matthias},
+	month = oct,
+	year = {2018},
+	note = {arXiv: 1809.08325},
+	keywords = {Computer Science - Cryptography and Security, Computer Science - Networking and Internet Architecture},
+	pages = {343--349},
+}
+
+
+@techreport{laurie_certificate_2013,
+	type = {{RFC}},
+	title = {Certificate {Transparency}},
+	url = {https://www.rfc-editor.org/info/rfc6962},
+	number = {6962},
+	institution = {RFC Editor},
+	author = {Laurie, B. and Langley, A. and Kasper, E.},
+	year = {2013},
+	doi = {10.17487/RFC6962},
+	note = {Backup Publisher: RFC Editor
+Published: Internet Requests for Comments}
+}
+
+
+@inproceedings{li2019certificate,
+  title={Certificate transparency in the wild: Exploring the reliability of monitors},
+  author={Li, Bingyu and Lin, Jingqiang and Li, Fengjun and Wang, Qiongxiao and Li, Qi and Jing, Jiwu and Wang, Congli},
+  booktitle={Proceedings of the 2019 ACM SIGSAC Conference on Computer and Communications Security},
+  pages={2505--2520},
+  year={2019}
+}
+
+
+@article{eskandarian2017certificate,
+  title={Certificate transparency with privacy},
+  author={Eskandarian, Saba and Messeri, Eran and Bonneau, Joseph and Boneh, Dan},
+  journal={Proceedings on Privacy Enhancing Technologies},
+  volume={2017},
+  number={4},
+  pages={329--344},
+  year={2017},
+  publisher={Sciendo}
+}
+
+
+@inproceedings{korzhitskii_characterizing_2020,
+	title = {Characterizing the {Root} {Landscape} of {Certificate} {Transparency} {Logs}},
+	abstract = {Internet security and privacy stand on the trustworthiness of public certificates signed by Certificate Authorities (CAs). However, software products do not trust the same CAs and therefore maintain different root stores, each typically containing hundreds of trusted roots capable of issuing “trusted” certificates for any domain. Incidents with misissued certificates motivated Google to implement and enforce Certificate Transparency (CT). CT logs archive certificates in a public, auditable and appendonly manner. The adoption of CT changed the trust landscape. As a part of this change, CT logs started to maintain their own root lists and log certificates that chain back to one of the trusted roots. In this paper, we present a first characterization of this emerging CT root store landscape, as well as the tool that we developed for data collection, visualization, and analysis of the root stores. As part of our characterization, we compare the logs' root stores and quantify their changes with respect to both each other and the root stores of major software vendors, look at evolving vendor CT policies, and show that root store mismanagement may be linked to log misbehavior. Finally, we present and discuss the results of a survey that we have sent to the log operators participating in Apple's and Google's CT log programs.},
+	booktitle = {2020 {IFIP} {Networking} {Conference} ({Networking})},
+	author = {Korzhitskii, Nikita and Carlsson, Niklas},
+	month = jun,
+	year = {2020},
+	keywords = {Browsers, Google, Internet, Monitoring, public key cryptography, Servers, trusted computing, Certificate Authorities, Certificate Transparency, certification, misissued certificates, security of data, archive certificates, CAs, Clouds, CT log programs, CT root store landscape, DP industry, evolving vendor CT policies, log operators, privacy stand, public certificates, root landscape, root lists, root store mismanagement, Software, software products, system monitoring, Tools, trust landscape, trusted roots},
+	pages = {190--198}
+}
+
+
+@inproceedings{stark_does_2019,
+	title = {Does {Certificate} {Transparency} {Break} the {Web}? {Measuring} {Adoption} and {Error} {Rate}},
+	shorttitle = {Does {Certificate} {Transparency} {Break} the {Web}?},
+	doi = {10.1109/SP.2019.00027},
+	abstract = {Certificate Transparency (CT) is an emerging system for enabling the rapid discovery of malicious or misissued certificates. Initially standardized in 2013, CT is now finally beginning to see widespread support. Although CT provides desirable security benefits, web browsers cannot begin requiring all websites to support CT at once, due to the risk of breaking large numbers of websites. We discuss challenges for deployment, analyze the adoption of CT on the web, and measure the error rates experienced by users of the Google Chrome web browser. We find that CT has so far been widely adopted with minimal breakage and warnings. Security researchers often struggle with the tradeoff between security and user frustration: rolling out new security requirements often causes breakage. We view CT as a case study for deploying ecosystem-wide change while trying to minimize end user impact. We discuss the design properties of CT that made its success possible, as well as draw lessons from its risks and pitfalls that could be avoided in future large-scale security deployments.},
+	booktitle = {2019 {IEEE} {Symposium} on {Security} and {Privacy} ({SP})},
+	author = {Stark, Emily and Sleevi, Ryan and Muminovic, Rijad and O'Brien, Devon and Messeri, Eran and Felt, Adrienne Porter and McMillion, Brendan and Tabriz, Parisa},
+	month = may,
+	year = {2019},
+	note = {ISSN: 2375-1207},
+	keywords = {certificate transparency, Browsers, Internet, Monitoring, online front-ends, Servers, Computed tomography, CT, Ecosystems, Error analysis, error rate, Google Chrome web browser, malicious certificates, misissued certificates, search engines, Security, security benefits, security of data, Web sites, Web-PKI,HTTPS,Certificate-Transparency,usable-security, websites},
+	pages = {211--226}
+}
+
+
+@inproceedings{chuat_efficient_2015,
+	title = {Efficient gossip protocols for verifying the consistency of {Certificate} logs},
+	doi = {10.1109/CNS.2015.7346853},
+	abstract = {The level of trust accorded to certification authorities has been decreasing over the last few years as several cases of misbehavior and compromise have been observed. Log-based approaches, such as Certificate Transparency, ensure that fraudulent TLS certificates become publicly visible. However, a key element that log-based approaches still lack is a way for clients to verify that the log behaves in a consistent and honest manner. This task is challenging due to privacy, efficiency, and deployability reasons. In this paper, we propose the first (to the best of our knowledge) gossip protocols that enable the detection of log inconsistencies. We analyze these protocols and present the results of a simulation based on real Internet traffic traces. We also give a deployment plan, discuss technical issues, and present an implementation.},
+	booktitle = {2015 {IEEE} {Conference} on {Communications} and {Network} {Security} ({CNS})},
+	author = {Chuat, Laurent and Szalachowski, Pawel and Perrig, Adrian and Laurie, Ben and Messeri, Eran},
+	month = sep,
+	year = {2015},
+	keywords = {certificate transparency, computer network security, Internet, Monitoring, Servers, protocols, Protocols, Security, certificate log consistency, certification authority, Communication networks, Conferences, deployment plan, efficient gossip protocols, fraudulent TLS certificates, log inconsistency, log-based approach, real-Internet traffic traces},
+	pages = {415--423}
+}
+
+
+@inproceedings{vandersloot_towards_2016,
+	address = {Santa Monica, California, USA},
+	title = {Towards a {Complete} {View} of the {Certificate} {Ecosystem}},
+	isbn = {978-1-4503-4526-2},
+	url = {http://dl.acm.org/citation.cfm?doid=2987443.2987462},
+	doi = {10.1145/2987443.2987462},
+	abstract = {The HTTPS certiﬁcate ecosystem has been of great interest to the measurement and security communities. Without any ground truth, researchers have attempted to study this PKI from a variety of fragmented perspectives, including passively monitored networks, scans of the popular domains or the IPv4 address space, search engines such as Censys, and Certiﬁcate Transparency (CT) logs. In this work, we comparatively analyze all these perspectives. We ﬁnd that aggregated CT logs and Censys snapshots have many properties that complement each other, and that together they encompass over 99\% of all certiﬁcates found by any of these techniques. However, they still miss 1.5\% of certiﬁcates observed in a crawl of all domains in .com, .net, and .org. We go on to illustrate how this combined perspective affects results from previous studies. In light of these ﬁndings, we have worked with the operators of Censys to incorporate CT log data into its results going forward, and we recommend that future HTTPS measurement adopt this new vantage.},
+	language = {en},
+	urldate = {2020-09-26},
+	booktitle = {Proceedings of the 2016 {ACM} on {Internet} {Measurement} {Conference} - {IMC} '16},
+	publisher = {ACM Press},
+	author = {VanderSloot, Benjamin and Amann, Johanna and Bernhard, Matthew and Durumeric, Zakir and Bailey, Michael and Halderman, J. Alex},
+	year = {2016},
+	pages = {543--549}
+}
+
+
+@inproceedings{roberts2019certificate,
+  title={When Certificate Transparency Is Too Transparent: Analyzing Information Leakage in HTTPS Domain Names},
+  author={Roberts, Richard and Levin, Dave},
+  booktitle={Proceedings of the 18th ACM Workshop on Privacy in the Electronic Society},
+  pages={87--92},
+  year={2019}
+}
+
+
+@incollection{kaafar_first_2017,
+	address = {Cham},
+	title = {A {First} {Look} at the {CT} {Landscape}: {Certificate} {Transparency} {Logs} in {Practice}},
+	volume = {10176},
+	isbn = {978-3-319-54327-7 978-3-319-54328-4},
+	shorttitle = {A {First} {Look} at the {CT} {Landscape}},
+	url = {http://link.springer.com/10.1007/978-3-319-54328-4_7},
+	abstract = {Many of today’s web-based services rely heavily on secure end-to-end connections. The “trust” that these services require builds upon TLS/SSL. Unfortunately, TLS/SSL is highly vulnerable to compromised Certiﬁcate Authorities (CAs) and the certiﬁcates they generate. Certiﬁcate Transparency (CT) provides a way to monitor and audit certiﬁcates and certiﬁcate chains, to help improve the overall network security. Using an open standard, anybody can setup CT logs, monitors, and auditors. CT is already used by Google’s Chrome browser for validation of Extended Validation (EV) certiﬁcates, Mozilla is drafting their own CT policies to be enforced, and public CT logs have proven valuable in identifying rogue certiﬁcates. In this paper we present the ﬁrst large-scale characterization of the CT landscape. Our characterization uses both active and passive measurements and highlights similarities and diﬀerences in public CT logs, their usage, and the certiﬁcates they include. We also provide insights into how the certiﬁcates in these logs relate to the certiﬁcates and keys observed in regular web traﬃc.},
+	language = {en},
+	urldate = {2020-09-26},
+	booktitle = {Passive and {Active} {Measurement}},
+	publisher = {Springer International Publishing},
+	author = {Gustafsson, Josef and Overier, Gustaf and Arlitt, Martin and Carlsson, Niklas},
+	editor = {Kaafar, Mohamed Ali and Uhlig, Steve and Amann, Johanna},
+	year = {2017},
+	doi = {10.1007/978-3-319-54328-4_7},
+	note = {Series Title: Lecture Notes in Computer Science},
+	pages = {87--99}
+}
+
+
+@inproceedings{zhao_trustca_2020,
+	title = {{TrustCA}: {Achieving} {Certificate} {Transparency} {Through} {Smart} {Contract} in {Blockchain} {Platforms}},
+	shorttitle = {{TrustCA}},
+	doi = {10.1109/HPBDIS49115.2020.9130581},
+	abstract = {Certificate Authorities (CAs) are important components for digital certificate issuances in Public Key Infrastructure(PKI). However, current CAs have some intrinsic weaknesses due to the CA-centric implementation. And when browser and operating system vendors contain a CA in the software, they place complete trust in the CA. In this paper, we utilize natural characteristics of tamper-proof and transparency of smart contracts in blockchain platforms to design an independent entity, named the CA proxy, to manage life cycle of digital certificates. This management will achieve the certificate transparency. We propose a new system architecture easy to integrate the CA proxy with current CAs through applying the blockchain oracle service. In this architecture, the CA proxy, CAs, and even professional identity verification parties can accomplish life cycle management of certificates, signature of certificates, identity verification for certificates correspondingly. The achievement of the certificate transparency through life cycle management of digital certificates in blockchain platforms, when compared with traditional CAs, solves traditional CAs' trust model weaknesses and improve the security.},
+	booktitle = {2020 {International} {Conference} on {High} {Performance} {Big} {Data} and {Intelligent} {Systems} ({HPBD} {IS})},
+	author = {Zhao, Jian and Lin, Zexuan and Huang, Xiaoxiao and Zhang, Yiwei and Xiang, Shaohua},
+	month = may,
+	year = {2020},
+	keywords = {certificate transparency, public key cryptography, trusted computing, Blockchain, blockchain oracle service, blockchain platforms, CA proxy, Certificate Authorities, Certificate Authority, Certificate Transparency, contracts, digital certificate issuances, digital signatures, distributed databases, identity verification parties, life cycle management, public key infrastructure, smart contract, Smart Contract, system architecture, TrustCA},
+	pages = {1--6}
+}
+
+
+@incollection{beverly_server-side_2018,
+	address = {Cham},
+	title = {Server-{Side} {Adoption} of {Certificate} {Transparency}},
+	volume = {10771},
+	isbn = {978-3-319-76480-1 978-3-319-76481-8},
+	url = {http://link.springer.com/10.1007/978-3-319-76481-8_14},
+	abstract = {Certiﬁcate Transparency (CT) was developed to mitigate shortcomings in the TLS/SSL landscape and to assess the trustworthiness of Certiﬁcate Authorities (CAs) and the certiﬁcates they create. With CT, certiﬁcates should be logged in public, audible, append-only CT logs and servers should provide clients (browsers) evidence, in the form of Signed Certiﬁcate Timestamps (SCTs), that the certiﬁcates that they present have been logged in credible CT logs. These SCTs can be delivered using three diﬀerent methods: (i) X.509v3 extension, (ii) TLS extension, and (iii) OSCP stapling. In this paper, we develop a client-side measurement tool that implements all three methods and use the tool to analyze the SCT adoption among the one-million most popular web domains. Using two snapshots (from May and Oct. 2017), we answer a wide range of questions related to the delivery choices made by diﬀerent domains, identify diﬀerences in the certiﬁcates used by these domains, the CT logs they use, and characterize the overheads and potential performance impact of the SCT delivery methods. By highlighting some of the tradeoﬀs between the methods and diﬀerences in the websites selecting them, we provide insights into the current SCT adoption status and diﬀerences in how domains have gone upon adopting this new technology.},
+	language = {en},
+	urldate = {2020-09-26},
+	booktitle = {Passive and {Active} {Measurement}},
+	publisher = {Springer International Publishing},
+	author = {Nykvist, Carl and Sjöström, Linus and Gustafsson, Josef and Carlsson, Niklas},
+	editor = {Beverly, Robert and Smaragdakis, Georgios and Feldmann, Anja},
+	year = {2018},
+	doi = {10.1007/978-3-319-76481-8_14},
+	note = {Series Title: Lecture Notes in Computer Science},
+	pages = {186--199}
+}
+
+
+@article{laurie_certificate_2014-1,
+	title = {Certificate {Transparency}: {Public}, verifiable, append-only logs},
+	volume = {12},
+	issn = {1542-7730, 1542-7749},
+	shorttitle = {Certificate {Transparency}},
+	url = {https://dl.acm.org/doi/10.1145/2668152.2668154},
+	doi = {10.1145/2668152.2668154},
+	language = {en},
+	number = {8},
+	urldate = {2020-09-26},
+	journal = {Queue},
+	author = {Laurie, Ben},
+	month = aug,
+	year = {2014},
+	pages = {10--19}
+}
+
+
+@article{rescorla2018transport,
+  title={The transport layer security (TLS) protocol version 1.3},
+  author={Rescorla, Eric and Dierks, Tim},
+  year={2018},
+  publisher={RFC 8446, DOI 10.17487/RFC8446, August 2018,< https://www. rfc-editor. org~…}
+}
+
+
+@article{mykletun2003providing,
+  title={Providing authentication and integrity in outsourced databases using Merkle hash trees},
+  author={Mykletun, Einar and Narasimha, Maithili and Tsudik, Gene},
+  journal={UCI-SCONCE Technical Report},
+  year={2003}
+}
+
+
+@inproceedings{merkle1987digital,
+  title={A digital signature based on a conventional encryption function},
+  author={Merkle, Ralph C},
+  booktitle={Conference on the theory and application of cryptographic techniques},
+  pages={369--378},
+  year={1987},
+  organization={Springer}
+}
+
+
+@article{chokhani2003internet,
+  title={Internet X. 509 Public Key Infrastructure Certificate Policy and Certification Practices Framework.},
+  author={Chokhani, Santosh and Ford, Warwick and Sabett, Randy and Merrill, Charles R and Wu, Stephen S},
+  journal={RFC},
+  volume={3647},
+  pages={1--94},
+  year={2003}
+}
+
+@article{pardaldevice,
+  title={Device Location Certification for the Internet of Things Deliverable I: Initial Architecture},
+  author={Pardal, Miguel L and Claro, Rui L and Maia, Gabriel A and Santos, Henrique F and Carmo, Pedro E and Wang, Sheng}
+}
+
+
+@article{ferreirasurething,
+  title={SureThing: User Device Location Certification},
+  author={Ferreira, Joao Ricardo Pais}
+}
+
+
+@Comment{jabref-meta: databaseType:bibtex;}

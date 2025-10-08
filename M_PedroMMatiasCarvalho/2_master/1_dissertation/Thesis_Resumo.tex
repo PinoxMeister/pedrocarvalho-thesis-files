@@ -1,0 +1,40 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                                                                      %
+%     File: Thesis_Resumo.tex                                          %
+%     Tex Master: Thesis.tex                                           %
+%                                                                      %
+%     Author: Andre C. Marta                                           %
+%     Last modified :  2 Jul 2015                                      %
+%                                                                      %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{Resumo}
+
+% Add entry in the table of contents as section
+\addcontentsline{toc}{section}{Resumo}
+
+
+
+A grande expansão da computação móvel e ubíqua levou-nos ao uso diário de serviços baseados em localização.
+Neste tipo de serviços, a localização é detetada pelo dispositivo e depois confiada pela aplicação.
+No entanto, estes sistemas podem falhar ou estar sujeitos a fraude.
+
+Para várias aplicações, ter a localização real do dispositivo é crítico porque decisões de segurança requerem que a localização seja um \emph{atributo certificado}.
+Por outras palavras, requerem Certificados de Localização que previnam a falsificação de localização.
+Os Certificados de Localização são documentos digitalmente assinados que mostram que uma afirmação de localização pelo dispositivo do utilizador foi verificada.
+No enquadramento do SureThing, uma Autoridade de Certificação é uma entidade confiável que pode ter várias funções, incluindo manter a lista de participantes e validar as suas identidades.
+No SureThing, os provadores são os componentes que emitem afirmações de localização e os verificadores são os componentes que tomam decisões de aceitar ou rejeitar estas afirmações.
+Antes deste trabalho, o uso de certificados de localização era normalmente de curta-duração e para um único propósito: o provador fazia a afirmação, essa afirmação era verificada por testemunhas e pelo verificador dessa aplicação.
+Para tratar do arquivamento e da reutilização a longo prazo, de certificados de localização, propomos um armazenamento de dados protegido contra adulteração, baseado na estrutura de dados designada por Árvore de Merkle.
+Para permitir a reutilização de provas por outras aplicações, os processos e verificação de integridade e autenticidade dos dados armazenados são transparentes para terceiros.
+O objetivo final da transparência nos Certificados de Localização é permitir o armazenamento de longa duração de certificados de localização e a entidades terceiras verificarem o que foi feito, e fazer decisões de confiança para o reuso dos certificados de localização para novas aplicações.
+
+Neste trabalho foi definida a arquitetura do sistema e foi implementado o código para o armazenamento, monitorização e auditoria dos dados. 
+A implementação foi testada e demonstrou-se que a solução é funcional e que oferece o desempenho necessário para a sua utilização em cenários de utilização real.
+
+
+
+\vfill
+
+\textbf{\Large Palavras-chave:} Certificado de Localização, Autoridade de Certificação, Certificado, Localização, Transparência de Certificado, Segurança
+

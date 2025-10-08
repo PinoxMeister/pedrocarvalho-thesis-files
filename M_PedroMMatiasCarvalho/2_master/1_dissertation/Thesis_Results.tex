@@ -1,0 +1,210 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                                                                      %
+%     File: Thesis_Results.tex                                         %
+%     Tex Master: Thesis.tex                                           %
+%                                                                      %
+%     Author: Andre C. Marta                                           %
+%     Last modified :  2 Jul 2015                                      %
+%                                                                      %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{Evaluation}
+\label{chapter:results}
+
+In this chapter we describe both the qualitative and quantitative evaluations from our system.
+To do so, prototypes of all the entities explained in section~\ref{sec:solution} will be built using the respective technologies described in section~\ref{sec:technology}.
+In order to have precise and reproducible results, we show an evaluation environment in section~\ref{sec:evaluation-environment}.
+In section~\ref{sec:qualitative-evaluation} we present the qualitative evaluation so that we can check if the requirements are met or not.
+Finally, in section~\ref{sec:quantitative-evaluation} we describe the quantitative evaluation of the system comprising of its performance.
+
+
+\section{Evaluation Environment} 
+\label{sec:evaluation-environment}
+
+ For the purpose of having an evaluation that can be easily reproduced and reliable we have to establish an environment that works on a real world, or at least that tries to simulate it in detail.
+ So, our approach was to build both a mocked prover and verifier that issue location claims, accept them by transforming them to location certificates and sending them to the ledger.
+ Later, the purpose is to integrate this infrastructure with the SurePresence application that is also currently a work in progress.
+ The remaining entities, namely the log server, monitors, auditors and CAs were also deployed in Internet servers because of the reasons mentioned above.
+ All the tests were run on a single computer using Windows as OS, 32GB RAM and an AMD Ryzen 9 5900X 12-Core Processor running at 3.70GHz.
+
+
+\section{Qualitative Evaluation} 
+\label{sec:qualitative-evaluation}
+
+In this section we are going to explain how we evaluated the requirements that we defined in section~\ref{sec:requirements}.
+The first requirement is easily checked by only asking if those entities needed to install something else besides the Java environment.
+The last three requirements are all interconnected and were evaluated this way:
+\begin{itemize}
+    \item In requirement 2, after inserting some location certificates to the ledger we deleted one on purpose and assured that our solution detected the problem;
+    \item In requirement 3, every location certificate, except the one we deleted, were valid;
+    \item In requirement 4, we used an audit proof to verify if a LCert was stored on the ledger or not and we used a consistency proof between two STH's to check the consistency of the ledger.
+\end{itemize}
+
+
+\section{Quantitative Evaluation} 
+\label{sec:quantitative-evaluation}
+
+    
+In this section, we present practical experiments made to assess the efficiency and performance of the developed LCI.
+We used the CPU Load as a performance metric and the Hot Spots, that show the time spent on each method during the tests, as another metric to see what methods in the Java code are taking the most of the execution time.
+
+The tests included creating 100 and 1000 Location Certificates, respectively, and store them all into the ledger.
+Then, the prover creates another LCert with a specific value on one of its fields and sends it to be stored.
+After that, we tested both 1) audit proof and 2) consistency proof.
+Finally, we make three queries to the monitor, where the first two return all the LCerts created and the third one just returns the last LCert that was created.
+The tests were made this way so that they can cover every function we created.
+Basically, these are integration tests.
+It is also worth mentioning that for every Maximum Merge Delay (MMD) the Ledger emits a new STH and the Monitor downloads the new contents of the log if they exist and gossips with the auditor to check if the ledger has lied or not.
+The MMD was defined for 30 seconds so that it does not force the computer to calculate the new STH very often but at the same time it does not permit to the absence of location certificates that are relatively new, like 1 minute old or more. Any certificate emitted more than 30 seconds ago must be present in the ledger, stored in the form of Merkle Tree.
+
+
+\begin{figure}[h!]
+  \includegraphics[width=1\columnwidth]{Figures/cpuLoad100-2-1-TL.png}
+  \centering
+  \caption[Verifier CPU Load in 100 LCert test]{Verifier CPU Load in 100 LCert test}
+  \label{fig:cpuLoad100-verifier}
+\end{figure}
+
+\begin{figure}[h!]
+  \includegraphics[width=1\columnwidth]{Figures/cpuLoad100-2-1-TR.png}
+  \centering
+  \caption[Ledger CPU Load in 100 LCert test]{Ledger CPU Load in 100 LCert test}
+  \label{fig:cpuLoad100-ledger}
+\end{figure}
+
+\begin{figure}[h!]
+  \includegraphics[width=1\columnwidth]{Figures/cpuLoad100-2-1-BL.png}
+  \centering
+  \caption[Auditor CPU Load in 100 LCert test]{Auditor CPU Load in 100 LCert test}
+  \label{fig:cpuLoad100-auditor}
+\end{figure}
+
+\begin{figure}[h!]
+  \includegraphics[width=1\columnwidth]{Figures/cpuLoad100-2-1-BR.png}
+  \centering
+  \caption[Monitor CPU Load in 100 LCert test]{Monitor CPU Load in 100 LCert test}
+  \label{fig:cpuLoad100-monitor}
+\end{figure}
+
+
+
+
+\begin{figure}[h!]
+  \includegraphics[width=1\columnwidth]{Figures/cpuLoad1000-2-1-TL.png}
+  \centering
+  \caption[Verifier CPU Load in 1000 LCert test]{Verifier CPU Load in 1000 LCert test}
+  \label{fig:cpuLoad1000-verifier}
+\end{figure}
+
+\begin{figure}[h!]
+  \includegraphics[width=1\columnwidth]{Figures/cpuLoad1000-2-1-TR.png}
+  \centering
+  \caption[Ledger CPU Load in 1000 LCert test]{Ledger CPU Load in 1000 LCert test}
+  \label{fig:cpuLoad1000-ledger}
+\end{figure}
+
+\begin{figure}[h!]
+  \includegraphics[width=1\columnwidth]{Figures/cpuLoad1000-2-1-BL.png}
+  \centering
+  \caption[Auditor CPU Load in 1000 LCert test]{Auditor CPU Load in 1000 LCert test}
+  \label{fig:cpuLoad1000-auditor}
+\end{figure}
+
+\begin{figure}[h!]
+  \includegraphics[width=1\columnwidth]{Figures/cpuLoad1000-2-1-BR.png}
+  \centering
+  \caption[Monitor CPU Load in 1000 LCert test]{Monitor CPU Load in 1000 LCert test}
+  \label{fig:cpuLoad1000-monitor}
+\end{figure}
+
+
+
+\subsection{CPU Load}
+
+To understand the CPU Load of our solution, we need to look from Figure~\ref{fig:cpuLoad100-verifier} until Figure~\ref{fig:cpuLoad1000-monitor}.
+In all the figures, the X-axis represents the time and the Y-axis represents the CPU Load.
+The line marks the CPU Load percentage at a specific time during the test.
+We can observe that the trend is to the CPU Load be low.
+However, we can see that there is a peak in the CPU load,when the requests to store location certificates are sent.
+But, this peak does not seem to increase with the amount of LCerts due to the fact that the LCerts are not stored immediately in the ledger. These LCerts will be temporarily stored in a list and on every MMD, the ledger calls a function to store all of the received new location certificates in the database.
+Also, even though we ran the tests using a powerful processor, we also have to observe the fact that we ran all the servers simultaneously on the same computer and the CPU load never passed the threshold of 40\% which is also good because we want this load to be the lowest value possible.
+
+
+\begin{figure}[h!]
+  \includegraphics[width=1\columnwidth]{Figures/hotSpots100-2-1-TL.png}
+  \centering
+  \caption[Verifier Hot Spots in 100 LCert test]{Verifier Hot Spots in 100 LCert test}
+  \label{fig:hotSpot100-verifier}
+\end{figure}
+
+\begin{figure}[h!]
+  \includegraphics[width=1\columnwidth]{Figures/hotSpots100-2-1-TR.png}
+  \centering
+  \caption[Ledger Hot Spots in 100 LCert test]{Ledger Hot Spots in 100 LCert test}
+  \label{fig:hotSpot100-ledger}
+\end{figure}
+
+\begin{figure}[h!]
+  \includegraphics[width=1\columnwidth]{Figures/hotSpots100-2-1-BL.png}
+  \centering
+  \caption[Auditor Hot Spots in 100 LCert test]{Auditor Hot Spots in 100 LCert test}
+  \label{fig:hotSpot100-auditor}
+\end{figure}
+
+\begin{figure}[h!]
+  \includegraphics[width=1\columnwidth]{Figures/hotSpots100-2-1-BR.png}
+  \centering
+  \caption[Monitor Hot Spots in 100 LCert test]{Monitor Hot Spots in 100 LCert test}
+  \label{fig:hotSpot100-monitor}
+\end{figure}
+
+
+
+
+
+\begin{figure}[h!]
+  \includegraphics[width=1\columnwidth]{Figures/hotSpots1000-2-1-TL.png}
+  \centering
+  \caption[Verifier Hot Spots in 1000 LCert test]{Verifier Hot Spots in 1000 LCert test}
+  \label{fig:hotSpot1000-verifier}
+\end{figure}
+
+\begin{figure}[h!]
+  \includegraphics[width=1\columnwidth]{Figures/hotSpots1000-2-1-TR.png}
+  \centering
+  \caption[Ledger Hot Spots in 1000 LCert test]{Ledger Hot Spots in 1000 LCert test}
+  \label{fig:hotSpot1000-ledger}
+\end{figure}
+
+\begin{figure}[h!]
+  \includegraphics[width=1\columnwidth]{Figures/hotSpots1000-2-1-BL.png}
+  \centering
+  \caption[Auditor Hot Spots in 1000 LCert test]{Auditor Hot Spots in 1000 LCert test}
+  \label{fig:hotSpot1000-auditor}
+\end{figure}
+
+\begin{figure}[h!]
+  \includegraphics[width=1\columnwidth]{Figures/hotSpots1000-2-1-BR.png}
+  \centering
+  \caption[Monitor Hot Spots in 1000 LCert test]{Monitor Hot Spots in 1000 LCert test}
+  \label{fig:hotSpot1000-monitor}
+\end{figure}
+
+
+
+\subsection{Hot Spot}
+
+To understand what Hot Spots our solution has, we need to observe  Figure~\ref{fig:5} and Figure~\ref{fig:6}.
+On the left side of each subfigure, we can see the name of the method and on the right, we can see the time our solution spends on that method.
+We can see that the trend is to not take many time running a method.
+However, we can see some exceptions mostly related to signature methods.
+The final observation is that, when the size of the sample grows, the more relative time we spend on signing objects which allows us to conclude that the algorithms we implemented about the Merkle Trees are not the bottleneck of our system.
+
+
+\section{Discussion} 
+\label{sec:evaluation-summary}
+In this chapter we looked in detail to the evaluation environment that we developed and used for our tests along with the qualitative evaluation and the quantitative evaluation.
+In the qualitative evaluation we explained how we evaluated the requirements that we previously defined in section~\ref{sec:requirements}.
+Then, in the quantitative evaluation we showed the experiments we made to evaluate the developed LCI both in terms of performance and in terms of efficiency.
+The solution handled well for both the 100 LCerts test and the 1000 LCerts test and it was clear that the signature operation was the most significant operation during the tests.
+Finally, we concluded that we passed our requirements list, but also did it in an efficient way.

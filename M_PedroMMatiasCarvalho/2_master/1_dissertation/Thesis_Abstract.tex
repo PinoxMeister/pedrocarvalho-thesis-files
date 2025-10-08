@@ -1,0 +1,35 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                                                                      %
+%     File: Thesis_Abstract.tex                                        %
+%     Tex Master: Thesis.tex                                           %
+%                                                                      %
+%     Author: Andre C. Marta                                           %
+%     Last modified :  2 Jul 2015                                      %
+%                                                                      %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{Abstract}
+
+% Add entry in the table of contents as section
+\addcontentsline{toc}{section}{Abstract}
+
+The big expansion of mobile and ubiquitous computing has led to the daily use of Location-Based Services.
+In these type of services, the location is detected by the device and then trusted by the application. 
+However, they may fail or be subject to fraud.
+
+For many applications, having the device's real location is critical because security decisions require the location to be a certified attribute. 
+In other words, they require Location Certificates (LCerts) that prevent location spoofing because these LCerts are digitally signed documents that show that the location claimed by the user device was verified.
+In the SureThing framework, a Certificate Authority (CA) is a trusted entity that may have different roles such as keeping the list of participants and validate their identities.
+In Surething, the provers are the components that issue location claims and the verifiers are the components that make decisions to accept or reject those claims.
+Before this work, the use of LCerts was usually short-lived and for a single purpose: the prover made a claim, verified by witnesses and checked by the verifier of that application.
+To address the archival, and long-term reuse, of LCerts, we propose a tamper-protected data storage, based on Merkle Trees.
+To address the reuse for other applications, we make the processes and the verification of the integrity and authenticity of the stored data, transparent to third parties.
+The end-goal of location certificate transparency (LCT) is to allow LCerts to be stored for longer periods and to allow the same and new parties to recheck what was done, and make trust decisions for the reuse of LCerts for new applications.
+
+In this work it was defined the architecture of the system and it was implemented the code of the storing, monitoring and auditing of the data.
+The implementation was tested several times and we proved that the solution is functional and offers the necessary performance for its use in real life scenarios.
+
+\vfill
+
+\textbf{\Large Keywords:} Location Certificate, Certificate Authority, Certificate, Location, Certificate Transparency, Security
+

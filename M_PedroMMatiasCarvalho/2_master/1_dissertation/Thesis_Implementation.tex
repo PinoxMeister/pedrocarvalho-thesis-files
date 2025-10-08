@@ -1,0 +1,264 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                                                                      %
+%     File: Thesis_Implementation.tex                                  %
+%     Tex Master: Thesis.tex                                           %
+%                                                                      %
+%     Author: Andre C. Marta                                           %
+%     Last modified :  2 Jul 2015                                      %
+%                                                                      %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\chapter{Location Certificate Transparency}
+\label{chapter:solution}
+
+In this chapter we present our solution for what are the possible use cases and the requirements that our solution needs to meet.
+
+\section{Use Cases} 
+\label{sec:use-cases}
+
+The main objective of creating the SureThing Framework is to be able to provide common functions to location-based applications like the smart tourism application (CROSS) and the medical appointments application (SurePresence).
+In both cases, the application needs the real location of the user to produce a specific result so we are going to look in detail for the use cases of both these applications.
+By creating one single ledger, we want to open the door to multiple applications sharing the same ledger and use its information to establish trust in other parties.
+
+\subsection{CROSS}
+\label{subsec:cross}
+The CROSS application implements the following use cases:
+\begin{itemize}
+    \item Use Case 1: The tourist walks to three different points of interest (POI) and claims a reward. Our solution should accept this operation after validating the three location claims;
+    \item Use Case 2: The tourist walks to only two POI and tries to claim reward. Our solution should reject this operation as the number of POI needed to claim a reward is three and they need to be different;
+    \item Use Case 3: The tourist walks to two different POI but in one of them, he produces two location claims and in the other, just one. Again, this operation should be rejected because the user needs to visit three different POI to claim a reward.
+\end{itemize}
+
+\subsection{SurePresence}
+\label{subsec:surepresence}
+The SurePresence application implements the following use cases:
+\begin{itemize}
+    \item Use Case 1: The patient goes to the hospital and is attended by a doctor.
+    Our solution will consider this a valid location certificate because the user will need to go use a kiosk in SurePresence to prove its location.
+    \item Use Case 2: The patient does not go to the hospital but it lies in its job saying that he did go to the hospital.
+    Our solution will detect this because there is no way the user uses the kiosk, located in the hospital, if he was not there.
+\end{itemize}
+
+In the SurePresence scope, these use cases can be important, not only for insurance companies that want to guarantee that the user was really there before they cover some of the costs, but also for the user supervisor so that the user can not lie to him/her and skip the job without a penalty.
+
+\section{Requirements} 
+\label{sec:requirements}
+
+Having showed the use cases of our framework, now we are going to enumerate the requirements of our framework. The list proceeds as follows:
+\begin{itemize}
+    \item Requirement  1:  Anyone can be a monitor or an auditor so we have to guarantee that these entities can run without any hardware restrictions;
+    \begin{itemize}
+        \item Requirement 1.1: The system should run on a Windows machine;
+        \item Requirement 1.2: The system should run on a machine with 16GB RAM or more;
+    \end{itemize}
+    \item Requirement 2: The need to detect forged location certificates.
+    \begin{itemize}
+        \item Requirement 2.1: Detect tampered prover id from the location certificate;
+        \item Requirement 2.2: Detect tampered prover id from the location certificate;
+        \item Requirement 2.3: Detect tampered "every LCert field" from the location certificate;
+        \item \textbf{Example}: We do not want anyone to use this for his benefit like getting a reward for visiting some specific places in the smart tourism application or skipping the job in the medical appointments application;
+    \end{itemize} 
+    \item Requirement 3: Detection of invalid location certificates and acceptance of valid location certificates;
+    \begin{itemize}
+        \item Requirement 3.1: Detect that the signature of a location certificate is or is not correct;
+        \item Requirement 3.2: Detect that the signature of a location certificate is or is not fresh;
+    \end{itemize}
+    \item Requirement 4: The final requirement is the fact that we need to verify the correct behaviour of the log server, namely if a specific location certificate is stored in there and if the log is consistent;
+\end{itemize}
+
+
+\section{Architecture} 
+\label{sec:architecture}
+
+Our clients need an infrastructure where they can rely on, when trying to prove their location to claim some reward in the Smart Tourism application or to justify a job skip because of a medical appointment.
+Figure~\ref{fig:high-level-architecture} presents the Location Certificate Infrastructure (LCI) in a high level of abstraction, which contains different entities that perform different tasks and help us achieve the transparency and security we need.
+These entities are: \emph{Log Server}, \emph{Certificate Authority}, \emph{Monitor}, \emph{Auditor}, \emph{Mobile App Server(Verifier)} and \emph{Mobile App Client(Prover)}.
+Further detail will be shown in section~\ref{sec:solution}.
+
+\begin{figure}[h!]
+  \includegraphics[width=1\columnwidth]{Figures/Architecture.PNG}
+  \centering
+  \caption[High-Level Architecture]{High-Level Architecture}
+  \label{fig:high-level-architecture}
+\end{figure}
+
+
+\section{Trust Model} 
+\label{sec:attacker-model}
+
+We divided the entities of the architecture in two groups: \textbf{Trusted Entities} and \textbf{Untrusted Entities}.
+
+For the \textbf{Trusted Entities} we have:
+\begin{itemize}
+    \item Monitor - If a prover issues an invalid LClaim, monitors will detect it and nothing bad will happen to the system. Monitors can also have the secondary function of acting as auditors but, as of now, we will leave these two as separate entities for an easier understanding;
+    \item Auditor - Has the ability to ask the ledger for audit proofs and consistency proofs;
+    \item Certificate Authority (CA) - Validates the identity of the elements involved in the creation of a location certificate;
+    \item Mobile App Server (Verifier) - Submits a location claim to the ledger and can also communicate with the monitor to use it as a search mechanism.
+\end{itemize}
+
+The \textbf{Untrusted Entities} are the following:
+\begin{itemize}
+    \item Log Server - Everything done by the log server will be verified by other trusted entities such as monitors and auditors;
+    \item Mobile App Client (Prover) - Everything the mobile app client does, the mobile app server will validate.
+\end{itemize} 
+ 
+Putting this trust factors into effect, we assume that the attacker may invade the ledger and change some data from the memory, making the stored location certificates inconsistent with what it is true, basically tampering the ledger for everyone, or worse, tampering the ledger contents for some auditors but not for all, causing a split world attack.
+Due to the fact that we assume that we have at least one trusted auditor and one trusted monitor, the attacker can not perform this attack without being detected within the Maximum Merge Delay of the ledger (MMD) as these two entities will gossip between each other and both will reach the truth and get the right Merkle Tree.
+This MMD, however, can not be defined to be the smallest number possible because it is also the time interval that we store location certificates so we need to balance the security and detection of tampering with the performance of the system.
+Finally, there is also the factor that fresh location certificates are most likely needed for applications so we chose a MMD of 30 seconds.
+
+
+\section{Addressing the criticism to Certificate Transparency}
+\label{sec:address-ct-criticism}
+
+In this section we take a look to section~\ref{sec:ct-discussion} and try to analyze if our system will have the same problems or not.
+The first problem that persists is that a great quantity of certificates will be logged to very few logs creating a fragile ecosystem because, if a log is distrusted, all the SLCTs that it emitted are going to be invalid.
+The risks about log disqualifications and improperly implemented server-side SLCT delivery also persist.
+The reliability of a CT monitor may be a problem but it can also not be one, we consider this point as non addressed as we do not explore all the possibilities that we show in section~\ref{sec:ct-discussion}.
+The remaining topics that were not addressed, either did not make sense in the context of location certificates or they are not a problem at all.
+
+\section{Summary}
+\label{sec:solution-summary}
+
+We discussed in this chapter about the use cases and the requirements that our solution needs to meet.
+We also took a look into a high level architecture of the solution along with its trust model.
+Finally, we addressed the problems that our solution may or may not have in comparison to  the ones referred in section~\ref{sec:ct-discussion}.
+
+
+
+\chapter{Implementation}
+\label{chapter:implementation}
+
+In this chapter we are going to present in detail, not only the architecture of our solution, but also, the communications protocols and the technology we used. 
+
+\section{Detailed Architecture} 
+\label{sec:solution}
+
+\subsection{Log Server}
+\label{subsec:implementation-ledger}
+
+Log Servers store logs of Location Certificates (LCerts) in an append-only way.
+They are also public, so everyone can audit them if needed to.
+The certificates are created by a prover and sent to a verifier that submits them to the log.
+However, they are not stored in this exact moment.
+Instead, the log server returns a Signed Location Certificate Timestamp (SLCT) which acts as a promise that this specific certificate will be stored in the log within a fixed interval of time called Maximum Merge Delay (MMD).
+The SLCT is similar to the SCT (Signed Certificate Timestamp) from the original CT proposal.\newline
+
+\subsection{Certificate Authorities}
+\label{subsec:implementation-ca}
+
+Certificate Authorities are the ones responsible for validating the identity of both the prover, verifier and witnesses involved in the creation of a location certificate. \newline
+
+\subsection{Monitor}
+\label{subsec:implementation-monitor}
+
+Monitors are services that watch for suspicious location certificates. 
+To do that, they contact the log server and download an entire copy of the log.
+They also verify the consistency between versions of the log.
+Finally, they may also be used as a search mechanism that retrieves location certificates for a criteria, for example, all location certificates for a particular device.
+
+\subsection{Auditor}
+\label{subsec:implementation-auditor}
+
+Auditors can verify if a log is behaving correctly and is consistent.
+To do this, they send two Signed Tree Heads (one for an old version of the Merkle tree of location certificates and one for a newer version) to the log server and the log server calculates the consistency proof and sends the result back to the auditor.
+These Signed Tree Heads can be obtained through the execution of a gossip protocol between auditors and monitors where they exchange Signed Tree Heads.
+They can also check if a particular location certificate appears in the log. \newline
+
+\subsection{Mobile Application}
+\label{subsec:implementation-mobile-app}
+
+The Mobile App Server(Verifier) and the Mobile App Client(Prover) form a mobile app that needs to use location certificates to ensure its correct behaviour.
+
+\subsection{System}
+\label{subsec:implementation-system}
+In the SureThing scope, we already have two use cases, the smart tourism and medical appointments.
+Both use cases already have a mobile app prototype. The smart tourism app is called CROSS and the medical appointment app is named SurePresence and the core idea of these apps is to use location certificates to prove that the user was in a specific place at a specific time.
+
+\begin{figure}[h!]
+  \includegraphics[width=1\columnwidth]{Figures/LPI.PNG}
+  \centering
+  \caption[Location Certificate Infrastructure]{Location Certificate Infrastructure}
+  \label{fig:location-proof-infrastructure}
+\end{figure}
+
+Looking to Figure~\ref{fig:location-proof-infrastructure} we can observe in step 1 that the mobile app client(prover) issues a location claim and then in step 2 sends it to the server(verifier).
+The verifier, then submits the claim to the log, receives the SLCT (step 3) and finally it returns to the application the location certificate and the SLCT (step 4).
+Meanwhile, the CA has already validated the identity of all the elements involved in the creation of a location certificate, regardless of being a prover, verifier or even a witness.
+A client may also want to know if a specific SLCT that he holds is really in the log so, he sends the SLCT to an auditor (step 5) and the auditor forwards it to the log server (step 6).
+The log server calculates the audit proof and returns the result (audit path and the STH) to the auditor (step 7) so that he can check if the log is telling the truth.
+If everything is correct, the auditor returns the audit result to the client (step 8).
+An auditor can also check if a log is consistent. To do so, it sends two STH's (step 9) to the ledger, the ledger calculates everything and returns the consistency proof to the auditor (step 10).
+The last thing we can observe on this image is the we can use the monitor as a search mechanism.
+To do so, the prover sends the type of certificates it wants to search (step 11) to the verifier, the verifier forwards the request to the monitor, the monitor processes the request, filters the certificates and returns and a list of filtered certificates in step 13.
+Another aspect to note is that we can have multiple trusted CAs whose certificates are pre-installed on the other servers and these servers can keep a blacklist and add a CA to the blacklist if a CA is misbehaving. In these case, all the location certificates emitted by entities whose identity was validated by this specific CA should be invalidated.
+
+
+\begin{figure}[h!]
+  \includegraphics[width=0.8\columnwidth]{Figures/LPI2.PNG}
+  \centering
+  \caption[Background Work]{Background Work}
+  \label{fig:background-work}
+\end{figure}
+
+Figure~\ref{fig:background-work} shows what is happening in parallel with the rest of the operations of the Location Certificate Infrastructure.
+The monitor downloads log's new contents and STH and gossips the STH with the auditor and both update their local variables.
+This occurs every MMD.
+
+
+\section{Communication protocols} 
+\label{sec:communication-protocols}
+
+To achieve this architecture and after studying some possibilities we were left with two options: REST and gRPC.
+
+\begin{figure}[h!]
+  \includegraphics[width=1\columnwidth]{Figures/grpcREST.PNG}
+  \centering
+  \caption[gRPC vs REST]{gRPC vs REST}
+  \label{fig:grpc-vs-rest}
+\end{figure}
+
+
+Looking at figure~\ref{fig:grpc-vs-rest} we can see that both have their pros and cons.
+On one hand, the REST API mainly uses HTTP 1.1 and the format of the payload is normally JSON, which is a textual format.
+On the other hand, gRPC uses HTTP/2, that fixes some problems that the previous version has like latency related issues.
+The format of the payload that it uses is Protobuf which is a very efficient format if we compare to the JSON format.
+However, since the browser support to gRPC is not as mature as the REST support, if you want to use a gRPC service from a web application you need to use a REST API gateway to expose your service and a reverse proxy to translate the requests and responses.
+This makes us lose most of the benefits of gRPC.
+And, since one of the main objectives of this architecture is to have a public log server that everyone can audit, it was clear that REST was the most suitable option.
+So, the log server has a set of URL's where it receives requests and sends responses, namely for audit proofs, consistency proofs, location certificates and to make copies of its contents.
+The mobile app that is already implemented is also using the REST API for its communications.
+Communications that involve monitors also use REST as monitors need to provide a public search service of location certificates.
+The fact that we had a majority of entities requiring the use of REST led us to define REST as our communication protocol for the whole infrastructure.
+However, we are also using protobuf as our payload format so that the system can be decoupled from a specific programming language and to make the serialization and deserialization of the objects automatic.
+
+
+
+\section{Technology} 
+\label{sec:technology}
+
+The mobile app server and client, which are already implemented by other colleagues, are using different technologies.
+The client application was built to work in the Android Operating System and the server was built using Go.
+For the remaining entities we were torn between Java, Python and Go as they are some of the most used programming languages currently on the market.
+However, our final choice was Java due to the following reasons:
+\begin{itemize}
+    \item Java is an OOP (Object-Oriented Programming) language where we can define different classes for different entities of the architecture. This helps us because we can separate the actions of each entity within its own file so we can have a better understanding of who does what;
+    \item Java can run everywhere due to the Java Virtual Machine (JVM);
+    \item Java supports multithreading.
+\end{itemize}
+
+The first two reasons put Go away as an option as this language is not an OOP language and Go compiles for a specific OS and CPU architecture.
+The last reason puts Python away as Python has GIL (Global Interpreter Lock) which ensures that only one thread is executing Python code at a time.
+This means that we can not use more than one CPU core or separate CPUs to run threads in parallel.
+It is true that there are other implementations of Python like Jython or IronPython that do not have this problem but the original one (CPython) has it.
+
+Another aspect is the fact that we used HTTPS (Hypertext Transfer Protocol Secure), using Spring Boot Starter Web,  which also gave us some benefits.
+HTTPS protects the privacy and integrity of the exchanged data between two entities, it protects from man-in-the-middle attacks, and the encryption of communications between a client and a server preserves the communications against eavesdropping and tampering.
+
+\section{Summary} 
+\label{sec:architecture-summary}
+
+In this chapter we proposed a solution that provides transparency to all the location certificates that are being issued.
+What this means is that anyone can see the emitted location certificates in a public log that is working in append-only mode.
+The communication between the involved entities of this infrastructure uses a HTTPS REST API with protobuf as our payload format, and the entities were programmed in Java and can run in a Windows machine.
